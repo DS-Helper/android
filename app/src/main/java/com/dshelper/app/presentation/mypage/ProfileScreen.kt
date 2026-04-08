@@ -23,18 +23,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dshelper.app.presentation.common.DsTopBar
 
 @Composable
 fun ProfileScreen(
     onClickEditName: () -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    viewModel: MyPageViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val userInfo = uiState.userInfo
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -96,30 +102,15 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
-            ProfileInfoItem(
-                label = "이름",
-                value = "신인호",
-                showArrow = true,
-                onClick = onClickEditName
-            )
+            ProfileInfoItem(label = "이름", value = userInfo?.name ?: "", showArrow = true)
             ProfileDivider()
-            ProfileInfoItem(
-                label = "이메일",
-                value = "dlsgh3760@gmail.com",
-                showArrow = false
-            )
+            ProfileInfoItem(label = "이메일", value = userInfo?.email ?: "")
             ProfileDivider()
-            ProfileInfoItem(
-                label = "생년월일",
-                value = "2000.04.09",
-                showArrow = false
-            )
+            ProfileInfoItem(label = "생년월일", value = userInfo?.birthYear ?: "")
             ProfileDivider()
-            ProfileInfoItem(
-                label = "전화번호",
-                value = "010-5250-9548",
-                showArrow = false
-            )
+            ProfileInfoItem(label = "전화번호", value = userInfo?.phoneNumber ?: "")
+            ProfileDivider()
+            ProfileInfoItem(label = "성별", value = userInfo?.gender ?: "")
         }
     }
 }

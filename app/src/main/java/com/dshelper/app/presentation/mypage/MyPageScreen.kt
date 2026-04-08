@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,26 +24,55 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import com.dshelper.app.navigation.Screen
+import com.dshelper.app.presentation.theme.Gray20
 
 @Composable
 fun MyPageScreen(
     isLoggedIn: Boolean,
     onLogoutClick: () -> Unit,
-    onProfileClick: () -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    onNavigateToProfile: () -> Unit,
+    viewModel: MyPageViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                is MyPageSideEffect.NavigateToProfile -> {
+                    onNavigateToProfile()
+                }
+                is MyPageSideEffect.Logout -> onLogoutClick()
+                is MyPageSideEffect.ShowSnackbar -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
+                else -> {}
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF2F2F2))  // 전체 배경 회색
+            .background(Gray20)
     ) {
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -59,12 +91,21 @@ fun MyPageScreen(
                     .background(Color(0xFFE0E0E0)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "프로필",
-                    tint = Color(0xFFAAAAAA),
-                    modifier = Modifier.size(32.dp)
-                )
+                if (uiState.userInfo?.profileImageUrl?.isNotEmpty() == true) {
+                    AsyncImage(
+                        model = uiState.userInfo?.profileImageUrl,
+                        contentDescription = "프로필",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "프로필",
+                        tint = Color(0xFFAAAAAA),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -72,7 +113,7 @@ fun MyPageScreen(
             Column {
                 // 이름
                 Text(
-                    text = if (isLoggedIn) "신인호" else "로그인이 필요해요",  // 추후 실제 이름으로 교체
+                    text = if (isLoggedIn) uiState.userInfo?.name ?: "" else "로그인이 필요해요",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold
                     )
@@ -82,7 +123,7 @@ fun MyPageScreen(
                 // 프로필 보기
                 Row(
                     modifier = Modifier.clickable {
-                        if (isLoggedIn) onProfileClick()
+                        if (isLoggedIn) viewModel.onEvent(MyPageEvent.OnProfileClick)
                         else onLoginClick()
                     },
                     verticalAlignment = Alignment.CenterVertically
@@ -115,23 +156,23 @@ fun MyPageScreen(
         ) {
             MyPageMenuItem(
                 title = "도움 요청 내역",
-                onClick = { /* 추후 구현 */ }
+                onClick = { viewModel.onEvent(MyPageEvent.OnHelpHistoryClick) }
             )
             MyPageDivider()
             MyPageMenuItem(
                 title = "고객 문의",
-                onClick = { /* 추후 구현 */ }
+                onClick = { viewModel.onEvent(MyPageEvent.OnInquiryClick) }
             )
             MyPageDivider()
             MyPageMenuItem(
                 title = "좋아요",
-                onClick = { /* 추후 구현 */ }
+                onClick = { viewModel.onEvent(MyPageEvent.OnLikeClick) }
             )
             MyPageDivider()
             MyPageMenuItem(
                 title = "로그아웃",
-                showArrow = false,  // 로그아웃은 화살표 없음
-                onClick = onLogoutClick
+                showArrow = false,
+                onClick = { viewModel.onEvent(MyPageEvent.OnLogoutClick) }
             )
         }
     }

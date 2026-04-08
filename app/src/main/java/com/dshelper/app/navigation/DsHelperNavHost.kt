@@ -1,7 +1,6 @@
 package com.dshelper.app.navigation
 
 import PostScreen
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +70,7 @@ fun DsHelperNavHost() {
 
     val containerColor = when (currentRoute) {
         Screen.Home.route -> Gray20
+        Screen.MyPage.route -> Gray20
         else -> Color.White
     }
 
@@ -152,7 +152,7 @@ fun DsHelperNavHost() {
                             }
                         },
                         onNotificationClick = {
-                            userViewModel.logout()
+                            // 추후 기능 추가
                         }
                     )
                 }
@@ -168,8 +168,8 @@ fun DsHelperNavHost() {
                     MyPageScreen(
                         isLoggedIn = isLoggedIn,
                         onLogoutClick = { userViewModel.logout() },
-                        onProfileClick = { navController.navigate(Screen.Profile.route) },
-                        onLoginClick = { navController.navigate(Screen.Login.route) }
+                        onLoginClick = { navController.navigate(Screen.Login.route) },
+                        onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
                     )
                 }
                 composable(Screen.Profile.route) {

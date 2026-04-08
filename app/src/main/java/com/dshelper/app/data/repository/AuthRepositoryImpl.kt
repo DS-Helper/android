@@ -1,5 +1,6 @@
 package com.dshelper.app.data.repository
 
+import android.util.Log
 import com.dshelper.app.data.api.AuthApi
 import com.dshelper.app.data.api.dto.SocialLoginRequest
 import com.dshelper.app.data.local.TokenDataStore
@@ -16,6 +17,7 @@ class AuthRepositoryImpl @Inject constructor(
 ) : AuthRepository {
 
     override suspend fun loginWithKakao(accessToken: String): Result<User> {
+        Log.d("AUTH", "카카오 accessToken: $accessToken")
         return runCatching {
             val response = authApi.loginWithKakao(SocialLoginRequest(LoginType.KAKAO.name, accessToken))
             if (!response.success) {

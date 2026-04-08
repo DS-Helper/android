@@ -3,7 +3,9 @@ package com.dshelper.app.presentation.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,16 +13,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +37,8 @@ import com.dshelper.app.R
 import com.dshelper.app.presentation.common.DsButton
 import com.dshelper.app.presentation.theme.BorderDefault
 import com.dshelper.app.presentation.theme.Gray20
+import com.dshelper.app.presentation.theme.IconTertiary
+import com.dshelper.app.presentation.theme.Red50
 import com.dshelper.app.presentation.theme.TextPrimary
 
 @Composable
@@ -78,6 +87,9 @@ private fun LogoHeader(
     onLoginClick: () -> Unit,
     onNotificationClick: () -> Unit
 ) {
+
+    var isNotificationOn by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -86,19 +98,40 @@ private fun LogoHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 왼쪽 — 로고 이미지
         Image(
             painter = painterResource(id = R.drawable.app_logo),
             contentDescription = stringResource(R.string.content_description_logo),
             modifier = Modifier.height(22.dp)
         )
         if (isLoggedIn) {
-            IconButton(onClick = onNotificationClick) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable {
+                        isNotificationOn = !isNotificationOn
+                        onNotificationClick()
+                    }
+            ) {
+                // 알림 아이콘
                 Icon(
                     imageVector = Icons.Default.Notifications,
                     contentDescription = stringResource(R.string.content_description_notification),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = IconTertiary,
+                    modifier = Modifier
+                        .size(30.dp)
+                        .align(Alignment.Center)
                 )
+                if (isNotificationOn) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .background(
+                                color = Red50,
+                                shape = CircleShape
+                            )
+                            .align(Alignment.TopEnd)
+                    )
+                }
             }
         } else {
             OutlinedButton(

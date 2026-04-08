@@ -78,7 +78,7 @@ fun PostDetailScreen(
         snackbarHost = { DsSnackbarHost(snackbarHostState) },
         topBar = {
             DsTopBar(
-                title = "활동",                  // ✅ 활동으로 변경
+                title = "활동",
                 showBackButton = true,
                 onBackClick = { viewModel.onEvent(PostDetailEvent.OnBackClick) }
             )

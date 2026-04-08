@@ -5,6 +5,7 @@ import com.dshelper.app.BuildConfig
 import com.dshelper.app.data.api.AuthApi
 import com.dshelper.app.data.api.PostApi
 import com.dshelper.app.data.api.ReservationApi
+import com.dshelper.app.data.api.UserApi
 import com.dshelper.app.data.local.TokenDataStore
 import dagger.Module
 import dagger.Provides
@@ -94,7 +95,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideAuthApi(
-        @Named("auth") retrofit: Retrofit
+        @Named("public") retrofit: Retrofit  // 토큰 없이 요청 ✅
     ): AuthApi {
         return retrofit.create(AuthApi::class.java)
     }
@@ -113,5 +114,13 @@ object NetworkModule {
         @Named("auth") retrofit: Retrofit  // ✅ 인증용
     ): ReservationApi {
         return retrofit.create(ReservationApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserApi(
+        @Named("auth") retrofit: Retrofit  // 인증 필요 ✅
+    ): UserApi {
+        return retrofit.create(UserApi::class.java)
     }
 }
