@@ -1,17 +1,16 @@
 package com.dshelper.app.presentation.post
 
-import PostEvent
-import PostSideEffect
-import PostUiState
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dshelper.app.domain.usecase.post.GetPostsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,7 +26,19 @@ class PostViewModel @Inject constructor(
     private val _sideEffect = MutableSharedFlow<PostSideEffect>()
     val sideEffect = _sideEffect.asSharedFlow()
 
+    private val searchQueryFlow = MutableStateFlow("")
+    private var loadJob: Job? = null
+
     init {
+        viewModelScope.launch {
+            searchQueryFlow
+                .drop(1)
+                .debounce(500L)
+                .collect {
+                    _uiState.update { it.copy(currentPage = 0, posts = emptyList()) }
+                    loadPosts(cancelPrevious = true)
+                }
+        }
         loadPosts()
     }
 
@@ -35,10 +46,11 @@ class PostViewModel @Inject constructor(
         when (event) {
             is PostEvent.OnSearchQueryChange -> {
                 _uiState.update { it.copy(searchQuery = event.query) }
+                searchQueryFlow.value = event.query
             }
             is PostEvent.OnSortChange -> {
                 _uiState.update { it.copy(selectedSort = event.sort, currentPage = 0, posts = emptyList()) }
-                loadPosts()
+                loadPosts(cancelPrevious = true)
             }
             is PostEvent.OnPostClick -> {
                 viewModelScope.launch {
@@ -52,22 +64,18 @@ class PostViewModel @Inject constructor(
         }
     }
 
-    private fun loadPosts() {
-        if (_uiState.value.isLoading) return
-        viewModelScope.launch {
-            Log.d("POST", "2. loadPosts 호출됨")
-            Log.d("POST", "3. currentPage: ${_uiState.value.currentPage}")
-            Log.d("POST", "4. sort: ${_uiState.value.selectedSort.sort}")
-            Log.d("POST", "5. sortBy: ${_uiState.value.selectedSort.sortBy}")
+    private fun loadPosts(cancelPrevious: Boolean = false) {
+        if (!cancelPrevious && _uiState.value.isLoading) return
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val state = _uiState.value
             getPostsUseCase(
                 page = state.currentPage,
                 sort = state.selectedSort.sort,
-                sortBy = state.selectedSort.sortBy
+                sortBy = state.selectedSort.sortBy,
+                keyword = state.searchQuery.takeIf { it.isNotBlank() }
             ).onSuccess { result ->
-                Log.d("POST", "6. 성공: posts 개수 = ${result.posts.size}")
-                Log.d("POST", "7. hasNext: ${result.hasNext}")
                 _uiState.update {
                     it.copy(
                         posts = it.posts + result.posts,
@@ -76,8 +84,6 @@ class PostViewModel @Inject constructor(
                     )
                 }
             }.onFailure { error ->
-                Log.e("POST", "6. 실패: ${error.message}")
-                Log.e("POST", "7. 실패 cause: ${error.cause}")
                 _sideEffect.emit(PostSideEffect.ShowSnackbar(error.message ?: "불러오기 실패"))
             }
             _uiState.update { it.copy(isLoading = false) }

@@ -1,3 +1,5 @@
+package com.dshelper.app.presentation.post
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,12 +47,14 @@ import coil.compose.AsyncImage
 import com.dshelper.app.domain.model.Post
 import com.dshelper.app.presentation.common.DsSnackbarHost
 import com.dshelper.app.presentation.common.DsTopBar
-import com.dshelper.app.presentation.post.PostViewModel
 import com.dshelper.app.presentation.theme.BgEnabled
 import com.dshelper.app.presentation.theme.BorderDefault
+import com.dshelper.app.presentation.theme.Gray20
 import com.dshelper.app.presentation.theme.Gray50
 import com.dshelper.app.presentation.theme.TextInverse
 import com.dshelper.app.presentation.theme.TextTertiary
+import java.text.SimpleDateFormat
+import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
@@ -61,6 +65,10 @@ fun PostScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
+
+    LaunchedEffect(uiState.selectedSort) {
+        listState.scrollToItem(0)
+    }
 
     // 맨 아래 도달 감지
     LaunchedEffect(listState) {
@@ -122,7 +130,7 @@ fun PostScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (uiState.filteredPosts.isEmpty() && !uiState.isLoading) {
+                    if (uiState.posts.isEmpty() && !uiState.isLoading) {
                         item {
                             Box(
                                 modifier = Modifier
@@ -139,8 +147,8 @@ fun PostScreen(
                                 )
                             }
                         }
-                    }else{
-                        items(uiState.filteredPosts, key = { post -> "post_${post.id}" }) { post ->
+                    } else {
+                        items(uiState.posts, key = { post -> "post_${post.id}" }) { post ->
                             PostItem(
                                 post = post,
                                 onClick = { viewModel.onEvent(PostEvent.OnPostClick(post.id)) }
@@ -174,7 +182,7 @@ private fun PostSearchBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .background(Color(0xFFF2F2F2), RoundedCornerShape(12.dp))
+            .background(Gray20, RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -183,7 +191,7 @@ private fun PostSearchBar(
                 onValueChange = onQueryChange,
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium,
+                textStyle = MaterialTheme.typography.bodySmall,
                 decorationBox = { innerTextField ->
                     if (query.isEmpty()) {
                         Text(
@@ -265,22 +273,27 @@ private fun PostItem(
             .clickable { onClick() }
             .background(Color.Transparent)
             .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .height(75.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Text(
                 text = post.title,
                 style = MaterialTheme.typography.titleSmall,
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = post.createdAt,
+                    text = formatPostDate(post.createdAt),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextTertiary
                 )
@@ -303,5 +316,15 @@ private fun PostItem(
                 .clip(RoundedCornerShape(4.dp)),
             contentScale = ContentScale.Crop
         )
+    }
+}
+
+private fun formatPostDate(dateStr: String): String {
+    return try {
+        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.KOREA)
+        val date = inputFormat.parse(dateStr) ?: return dateStr
+        SimpleDateFormat("yyyy.MM.dd (E)", Locale.KOREA).format(date)
+    } catch (e: Exception) {
+        dateStr
     }
 }

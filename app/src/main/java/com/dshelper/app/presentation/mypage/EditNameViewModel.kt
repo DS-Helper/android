@@ -1,36 +1,56 @@
 package com.dshelper.app.presentation.mypage
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dshelper.app.domain.model.UserInfo
+import com.dshelper.app.domain.usecase.user.GetMyInfoUseCase
+import com.dshelper.app.domain.usecase.user.UpdateNameUseCase
+import com.dshelper.app.presentation.base.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class EditNameViewModel @Inject constructor() : ViewModel() {
+class EditNameViewModel @Inject constructor(
+    private val getMyInfoUseCase: GetMyInfoUseCase,
+    private val updateNameUseCase: UpdateNameUseCase
+) : MviViewModel<EditNameContract.UiEvent, EditNameContract.UiState, EditNameContract.UiEffect>(
+    EditNameContract.UiState()
+) {
 
-    private val _uiState = MutableStateFlow(EditNameUiState())
-    val uiState = _uiState.asStateFlow()
+    private var currentUserInfo: UserInfo? = null
 
-    private val _sideEffect = MutableSharedFlow<EditNameSideEffect>()
-    val sideEffect = _sideEffect.asSharedFlow()
+    fun initName(name: String) {
+        setState { copy(name = name) }
+        loadMyInfo()
+    }
 
-    fun onEvent(event: EditNameEvent) {
+    override fun onEvent(event: EditNameContract.UiEvent) {
         when (event) {
-            is EditNameEvent.OnNameChange -> {
-                _uiState.update { it.copy(name = event.name) }
-            }
-            is EditNameEvent.OnConfirmClick -> {
+            is EditNameContract.UiEvent.OnNameChange ->
+                setState { copy(name = event.name) }
+
+            EditNameContract.UiEvent.OnConfirmClick -> {
+                val info = currentUserInfo ?: return
                 viewModelScope.launch {
-                    // 추후 API 연동
-                    _sideEffect.emit(EditNameSideEffect.NavigateBack)
+                    setState { copy(isLoading = true) }
+                    updateNameUseCase(info, state.value.name)
+                        .onSuccess { sendEffect(EditNameContract.UiEffect.NavigateBack) }
+                        .onFailure { error ->
+                            sendEffect(EditNameContract.UiEffect.ShowSnackbar(error.message ?: "오류가 발생했습니다."))
+                        }
+                    setState { copy(isLoading = false) }
                 }
             }
+        }
+    }
+
+    private fun loadMyInfo() {
+        viewModelScope.launch {
+            getMyInfoUseCase()
+                .onSuccess { userInfo ->
+                    currentUserInfo = userInfo
+                    setState { copy(name = userInfo.name) }
+                }
         }
     }
 }

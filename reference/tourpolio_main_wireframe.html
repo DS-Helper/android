@@ -1,0 +1,483 @@
+
+<style>
+  .phone-frame {
+    width: 360px;
+    margin: 1rem auto;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 28px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+  }
+  .status-bar {
+    background: var(--color-background-secondary);
+    padding: 10px 20px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+  }
+  .top-nav {
+    padding: 14px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .app-logo {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    letter-spacing: -0.3px;
+  }
+  .app-logo span {
+    color: #1D9E75;
+  }
+  .nav-icons {
+    display: flex;
+    gap: 14px;
+    color: var(--color-text-secondary);
+    font-size: 18px;
+  }
+  .screen-body {
+    padding: 0 16px;
+    padding-bottom: 72px;
+    background: var(--color-background-tertiary);
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+  }
+  .asset-card {
+    background: #1D9E75;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    color: white;
+  }
+  .asset-label {
+    font-size: 11px;
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+  .asset-value {
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .asset-row {
+    display: flex;
+    gap: 12px;
+  }
+  .asset-sub {
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 8px 12px;
+    flex: 1;
+  }
+  .asset-sub-label {
+    font-size: 10px;
+    opacity: 0.75;
+    margin-bottom: 2px;
+  }
+  .asset-sub-val {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .top5-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .top5-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .top5-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  .top5-more {
+    font-size: 11px;
+    color: #1D9E75;
+  }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    gap: 10px;
+  }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-num {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    width: 16px;
+    text-align: center;
+  }
+  .rank-num.top { color: #D85A30; }
+  .rank-thumb {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .rank-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .rank-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rank-region {
+    font-size: 10px;
+    color: var(--color-text-tertiary);
+  }
+  .rank-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .rank-price {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  .rank-change {
+    font-size: 11px;
+    color: #D85A30;
+    font-weight: 500;
+  }
+  .rank-change.down { color: #185FA5; }
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 20px;
+    margin-right: 8px;
+  }
+  .bar {
+    width: 4px;
+    border-radius: 2px;
+    background: #9FE1CB;
+  }
+  .shortcut-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .shortcut-btn {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .shortcut-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .icon-buy { background: #E1F5EE; color: #0F6E56; }
+  .icon-sell { background: #FAECE7; color: #993C1D; }
+  .shortcut-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  .shortcut-sub {
+    font-size: 10px;
+    color: var(--color-text-tertiary);
+  }
+  .notice-card {
+    background: #E1F5EE;
+    border: 0.5px solid #9FE1CB;
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .notice-icon {
+    font-size: 16px;
+    color: #0F6E56;
+    flex-shrink: 0;
+  }
+  .notice-text {
+    font-size: 11px;
+    color: #085041;
+    line-height: 1.5;
+  }
+  .tab-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-background-primary);
+    border-top: 0.5px solid var(--color-border-tertiary);
+    display: flex;
+    padding: 6px 0 10px;
+  }
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+  }
+  .tab-icon {
+    font-size: 20px;
+    color: var(--color-text-tertiary);
+  }
+  .tab-icon.active { color: #1D9E75; }
+  .tab-label {
+    font-size: 10px;
+    color: var(--color-text-tertiary);
+  }
+  .tab-label.active {
+    color: #1D9E75;
+    font-weight: 500;
+  }
+  .screen-label-badge {
+    display: inline-block;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 6px;
+    font-size: 10px;
+    color: var(--color-text-secondary);
+    padding: 2px 8px;
+    margin: 0 auto 8px;
+    letter-spacing: 0.3px;
+  }
+</style>
+
+<div style="text-align:center; padding: 0.5rem 0 0.25rem;">
+  <span class="screen-label-badge">화면 1 / 4 — 메인 (홈)</span>
+</div>
+
+<div class="phone-frame">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <i class="ti ti-wifi" style="font-size:13px" aria-hidden="true"></i>
+      <i class="ti ti-battery" style="font-size:13px" aria-hidden="true"></i>
+    </div>
+  </div>
+
+  <div class="top-nav">
+    <div class="app-logo">투어<span>폴리오</span></div>
+    <div class="nav-icons">
+      <i class="ti ti-bell" aria-hidden="true"></i>
+      <i class="ti ti-user-circle" aria-hidden="true"></i>
+    </div>
+  </div>
+
+  <div class="screen-body">
+
+    <div class="notice-card">
+      <i class="ti ti-trending-up notice-icon" aria-hidden="true"></i>
+      <div class="notice-text">오늘 제주도 관광지 주가가 일제히 상승 중이에요 <b>+4.2%</b></div>
+    </div>
+
+    <div class="section-label">나의 자산</div>
+    <div class="asset-card">
+      <div class="asset-label">총 보유 자산</div>
+      <div class="asset-value">2,847,500원</div>
+      <div class="asset-row">
+        <div class="asset-sub">
+          <div class="asset-sub-label">총 수익</div>
+          <div class="asset-sub-val">+347,500원</div>
+        </div>
+        <div class="asset-sub">
+          <div class="asset-sub-label">수익률</div>
+          <div class="asset-sub-val">+13.9%</div>
+        </div>
+        <div class="asset-sub">
+          <div class="asset-sub-label">보유 종목</div>
+          <div class="asset-sub-val">12개</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shortcut-row">
+      <div class="shortcut-btn">
+        <div class="shortcut-icon icon-buy">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+        </div>
+        <div>
+          <div class="shortcut-label">매수</div>
+          <div class="shortcut-sub">관광지 주식 구매</div>
+        </div>
+      </div>
+      <div class="shortcut-btn">
+        <div class="shortcut-icon icon-sell">
+          <i class="ti ti-minus" aria-hidden="true"></i>
+        </div>
+        <div>
+          <div class="shortcut-label">매도</div>
+          <div class="shortcut-sub">보유 주식 판매</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">실시간 급등 관광지 TOP 5</div>
+    <div class="top5-card">
+      <div class="top5-header">
+        <div class="top5-title"><i class="ti ti-flame" style="font-size:14px;color:#D85A30;vertical-align:-2px" aria-hidden="true"></i> 실시간 상승률</div>
+        <div class="top5-more">전체보기 <i class="ti ti-chevron-right" style="font-size:11px" aria-hidden="true"></i></div>
+      </div>
+
+      <div class="rank-item">
+        <div class="rank-num top">1</div>
+        <div class="rank-thumb">🏝️</div>
+        <div class="rank-info">
+          <div class="rank-name">성산일출봉</div>
+          <div class="rank-region">제주 · 자연경관</div>
+        </div>
+        <div class="mini-chart">
+          <div class="bar" style="height:8px"></div>
+          <div class="bar" style="height:10px"></div>
+          <div class="bar" style="height:7px"></div>
+          <div class="bar" style="height:14px"></div>
+          <div class="bar" style="height:18px;background:#1D9E75"></div>
+        </div>
+        <div class="rank-right">
+          <div class="rank-price">18,400원</div>
+          <div class="rank-change">▲ +8.7%</div>
+        </div>
+      </div>
+
+      <div class="rank-item">
+        <div class="rank-num top">2</div>
+        <div class="rank-thumb">🏯</div>
+        <div class="rank-info">
+          <div class="rank-name">경복궁</div>
+          <div class="rank-region">서울 · 역사문화</div>
+        </div>
+        <div class="mini-chart">
+          <div class="bar" style="height:12px"></div>
+          <div class="bar" style="height:9px"></div>
+          <div class="bar" style="height:14px"></div>
+          <div class="bar" style="height:11px"></div>
+          <div class="bar" style="height:16px;background:#1D9E75"></div>
+        </div>
+        <div class="rank-right">
+          <div class="rank-price">24,100원</div>
+          <div class="rank-change">▲ +6.2%</div>
+        </div>
+      </div>
+
+      <div class="rank-item">
+        <div class="rank-num top">3</div>
+        <div class="rank-thumb">🌊</div>
+        <div class="rank-info">
+          <div class="rank-name">해운대 해수욕장</div>
+          <div class="rank-region">부산 · 해변</div>
+        </div>
+        <div class="mini-chart">
+          <div class="bar" style="height:6px"></div>
+          <div class="bar" style="height:10px"></div>
+          <div class="bar" style="height:13px"></div>
+          <div class="bar" style="height:10px"></div>
+          <div class="bar" style="height:15px;background:#1D9E75"></div>
+        </div>
+        <div class="rank-right">
+          <div class="rank-price">11,250원</div>
+          <div class="rank-change">▲ +5.1%</div>
+        </div>
+      </div>
+
+      <div class="rank-item">
+        <div class="rank-num">4</div>
+        <div class="rank-thumb">⛩️</div>
+        <div class="rank-info">
+          <div class="rank-name">불국사</div>
+          <div class="rank-region">경주 · 역사문화</div>
+        </div>
+        <div class="mini-chart">
+          <div class="bar" style="height:14px"></div>
+          <div class="bar" style="height:8px"></div>
+          <div class="bar" style="height:11px"></div>
+          <div class="bar" style="height:13px"></div>
+          <div class="bar" style="height:14px;background:#1D9E75"></div>
+        </div>
+        <div class="rank-right">
+          <div class="rank-price">9,870원</div>
+          <div class="rank-change">▲ +3.8%</div>
+        </div>
+      </div>
+
+      <div class="rank-item">
+        <div class="rank-num">5</div>
+        <div class="rank-thumb">🌿</div>
+        <div class="rank-info">
+          <div class="rank-name">순천만 국가정원</div>
+          <div class="rank-region">순천 · 자연경관</div>
+        </div>
+        <div class="mini-chart">
+          <div class="bar" style="height:10px"></div>
+          <div class="bar" style="height:12px"></div>
+          <div class="bar" style="height:9px"></div>
+          <div class="bar" style="height:11px"></div>
+          <div class="bar" style="height:13px;background:#1D9E75"></div>
+        </div>
+        <div class="rank-right">
+          <div class="rank-price">7,300원</div>
+          <div class="rank-change">▲ +2.9%</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <i class="ti ti-home tab-icon active" aria-hidden="true"></i>
+      <div class="tab-label active">메인</div>
+    </div>
+    <div class="tab-item">
+      <i class="ti ti-map tab-icon" aria-hidden="true"></i>
+      <div class="tab-label">지도</div>
+    </div>
+    <div class="tab-item">
+      <i class="ti ti-book tab-icon" aria-hidden="true"></i>
+      <div class="tab-label">도감</div>
+    </div>
+    <div class="tab-item">
+      <i class="ti ti-user tab-icon" aria-hidden="true"></i>
+      <div class="tab-label">마이</div>
+    </div>
+  </div>
+</div>

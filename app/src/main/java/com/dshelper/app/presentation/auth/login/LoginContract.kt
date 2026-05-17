@@ -1,20 +1,25 @@
 package com.dshelper.app.presentation.auth.login
 
 import com.dshelper.app.domain.model.LoginType
+import com.dshelper.app.presentation.base.MviEffect
+import com.dshelper.app.presentation.base.MviEvent
+import com.dshelper.app.presentation.base.MviState
 
-data class LoginUiState(
-    val isLoading: Boolean = false
-)
+interface LoginContract {
 
-sealed interface LoginEvent {
-    data class OnSocialLoginClick(val type: LoginType) : LoginEvent
-    data class OnSocialLoginSuccess(val type: LoginType, val accessToken: String) : LoginEvent
-    data class OnSocialLoginFailure(val type: LoginType, val error: Throwable) : LoginEvent
-    data object OnOrganizationLoginClick : LoginEvent
-}
+    data class UiState(
+        val isLoading: Boolean = false
+    ) : MviState
 
-sealed interface LoginSideEffect {
-    data class ShowSnackbar(val message: String) : LoginSideEffect
-    object NavigateToHome : LoginSideEffect
-    data class RequestSocialLogin(val type: LoginType) : LoginSideEffect
+    sealed interface UiEvent : MviEvent {
+        data class OnSocialLoginClick(val type: LoginType) : UiEvent
+        data class OnSocialLoginSuccess(val type: LoginType, val accessToken: String) : UiEvent
+        data class OnSocialLoginFailure(val type: LoginType, val error: Throwable) : UiEvent
+        data object OnOrganizationLoginClick : UiEvent
+    }
+
+    sealed interface UiEffect : MviEffect {
+        data class ShowSnackbar(val message: String) : UiEffect
+        data class RequestSocialLogin(val type: LoginType) : UiEffect
+    }
 }

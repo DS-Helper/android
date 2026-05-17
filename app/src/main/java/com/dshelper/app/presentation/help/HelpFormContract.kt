@@ -18,7 +18,7 @@ data class HelpFormUiState(
     val address: String = "",
     val detailAddress: String = "",
     val helpContent: String = "",
-    val gender: String = "MALE",
+    val gender: String = "남",
     val helpCount: Int = 1,
     val specialNote: String = ""
 ) {

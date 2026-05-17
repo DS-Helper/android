@@ -1,78 +1,94 @@
 package com.dshelper.app.presentation.mypage
 
 import android.util.Log
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dshelper.app.domain.usecase.user.GetMyInfoUseCase
+import com.dshelper.app.domain.usecase.user.ObserveUserInfoUseCase
+import com.dshelper.app.domain.usecase.user.UpdateProfileImageUseCase
+import com.dshelper.app.presentation.base.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val TAG = "MyPageViewModel"
 
 @HiltViewModel
 class MyPageViewModel @Inject constructor(
     private val getMyInfoUseCase: GetMyInfoUseCase,
-) : ViewModel() {
-
-    private val _uiState = MutableStateFlow(MyPageUiState())
-    val uiState = _uiState.asStateFlow()
-
-    private val _sideEffect = MutableSharedFlow<MyPageSideEffect>()
-    val sideEffect = _sideEffect.asSharedFlow()
+    private val observeUserInfoUseCase: ObserveUserInfoUseCase,
+    private val updateProfileImageUseCase: UpdateProfileImageUseCase,
+) : MviViewModel<MyPageContract.UiEvent, MyPageContract.UiState, MyPageContract.UiEffect>(
+    MyPageContract.UiState()
+) {
 
     init {
+        observeUserInfo()
         loadMyInfo()
     }
 
-    fun onEvent(event: MyPageEvent) {
+    override fun onEvent(event: MyPageContract.UiEvent) {
         when (event) {
-            is MyPageEvent.OnProfileClick -> {
-                viewModelScope.launch {
-                    _sideEffect.emit(MyPageSideEffect.NavigateToProfile)
-                }
+            MyPageContract.UiEvent.OnProfileClick ->
+                sendEffect(MyPageContract.UiEffect.NavigateToProfile)
+            MyPageContract.UiEvent.OnHelpHistoryClick -> {
+                Log.d(TAG, "onHelpHistoryClick 호출됨")
+                sendEffect(MyPageContract.UiEffect.NavigateToHelpHistory)
             }
-            is MyPageEvent.OnHelpHistoryClick -> {
-                viewModelScope.launch {
-                    _sideEffect.emit(MyPageSideEffect.NavigateToHelpHistory)
-                }
+            MyPageContract.UiEvent.OnInquiryClick ->
+                sendEffect(MyPageContract.UiEffect.NavigateToInquiry)
+            MyPageContract.UiEvent.OnScrapClick ->
+                sendEffect(MyPageContract.UiEffect.NavigateToScrap)
+            MyPageContract.UiEvent.OnLogoutClick ->
+                sendEffect(MyPageContract.UiEffect.Logout)
+            MyPageContract.UiEvent.OnDeleteAccountClick ->
+                sendEffect(MyPageContract.UiEffect.NavigateToDeleteAccount)
+            MyPageContract.UiEvent.OnLoginStateChanged ->
+                loadMyInfo()
+            MyPageContract.UiEvent.OnLoggedOut ->
+                setState { copy(userInfo = null) }
+            is MyPageContract.UiEvent.OnProfileImageSelected ->
+                uploadProfileImage(event.uri)
+        }
+    }
+
+    private fun observeUserInfo() {
+        viewModelScope.launch {
+            observeUserInfoUseCase().collect { userInfo ->
+                if (userInfo != null) setState { copy(userInfo = userInfo) }
             }
-            is MyPageEvent.OnInquiryClick -> {
-                viewModelScope.launch {
-                    _sideEffect.emit(MyPageSideEffect.NavigateToInquiry)
+        }
+    }
+
+    private fun uploadProfileImage(uri: android.net.Uri) {
+        val currentInfo = state.value.userInfo ?: return
+        viewModelScope.launch {
+            setState { copy(isImageUploading = true) }
+            updateProfileImageUseCase(uri, currentInfo)
+                .onSuccess { updatedInfo ->
+                    Log.d(TAG, "프로필 이미지 업로드 성공: ${updatedInfo.profileImageUrl}")
+                    setState { copy(userInfo = updatedInfo) }
                 }
-            }
-            is MyPageEvent.OnLikeClick -> {
-                viewModelScope.launch {
-                    _sideEffect.emit(MyPageSideEffect.NavigateToLike)
+                .onFailure { error ->
+                    Log.e(TAG, "프로필 이미지 업로드 실패: ${error.message}", error)
+                    sendEffect(MyPageContract.UiEffect.ShowSnackbar(error.message ?: "이미지 업로드에 실패했습니다."))
                 }
-            }
-            is MyPageEvent.OnLogoutClick -> {
-                viewModelScope.launch {
-                    _sideEffect.emit(MyPageSideEffect.Logout)
-                }
-            }
+            setState { copy(isImageUploading = false) }
         }
     }
 
     private fun loadMyInfo() {
         viewModelScope.launch {
-            Log.d("MYPAGE", "loadMyInfo 호출됨")
-            _uiState.update { it.copy(isLoading = true) }
+            setState { copy(isLoading = true) }
             getMyInfoUseCase()
                 .onSuccess { userInfo ->
-                    Log.d("MYPAGE", "name: ${userInfo.name}")
-                    Log.d("MYPAGE", "userInfo: ${userInfo}")
-                    _uiState.update { it.copy(userInfo = userInfo) }
+                    Log.d("MYPAGE", "userInfo loaded: $userInfo")
+                    setState { copy(userInfo = userInfo) }
                 }
                 .onFailure { error ->
                     Log.e("MYPAGE", "유저 정보 실패: ${error.message}")
-                    _sideEffect.emit(MyPageSideEffect.ShowSnackbar(error.message ?: "정보를 불러올 수 없습니다."))
+                    sendEffect(MyPageContract.UiEffect.ShowSnackbar(error.message ?: "정보를 불러올 수 없습니다."))
                 }
-            _uiState.update { it.copy(isLoading = false) }
+            setState { copy(isLoading = false) }
         }
     }
 }

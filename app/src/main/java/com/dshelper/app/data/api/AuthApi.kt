@@ -1,6 +1,7 @@
 package com.dshelper.app.data.api
 
 import com.dshelper.app.data.api.dto.AuthResponse
+import com.dshelper.app.data.api.dto.RefreshRequest
 import com.dshelper.app.data.api.dto.SocialLoginRequest
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -21,4 +22,8 @@ interface AuthApi {
         @Body request: SocialLoginRequest
     ): AuthResponse
 
+    @POST("auth_token/reissue")
+    suspend fun refreshToken(
+        @Body request: RefreshRequest
+    ): AuthResponse
 }

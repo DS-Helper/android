@@ -2,7 +2,10 @@ package com.dshelper.app.presentation.auth.login
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,12 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dshelper.app.BuildConfig
 import com.dshelper.app.R
@@ -49,46 +53,44 @@ import kotlinx.coroutines.launch
 fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel(),
     onBackClick: () -> Unit,
+    onLoginSuccess: () -> Unit = onBackClick,
     userViewModel: UserViewModel
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val isLoggedIn by userViewModel.isLoggedIn.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     LaunchedEffect(isLoggedIn) {
-        if (isLoggedIn) onBackClick()
+        if (isLoggedIn) onLoginSuccess()
     }
 
     LaunchedEffect(Unit) {
-        viewModel.sideEffect.collect { effect ->
+        viewModel.effect.collect { effect ->
             when (effect) {
-                is LoginSideEffect.ShowSnackbar -> {
+                is LoginContract.UiEffect.ShowSnackbar ->
                     snackbarHostState.showSnackbar(effect.message)
-                }
-                is LoginSideEffect.NavigateToHome -> {
-                    onBackClick()
-                }
-                is LoginSideEffect.RequestSocialLogin -> {
+
+                is LoginContract.UiEffect.RequestSocialLogin -> {
                     when (effect.type) {
                         LoginType.KAKAO -> handleKakaoLogin(
                             context = context,
                             onSuccess = { token ->
-                                viewModel.onEvent(LoginEvent.OnSocialLoginSuccess(LoginType.KAKAO, token))
+                                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.KAKAO, token))
                             },
                             onFailure = { error ->
-                                viewModel.onEvent(LoginEvent.OnSocialLoginFailure(LoginType.KAKAO, error))
+                                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.KAKAO, error))
                             },
                             onCancel = {}
                         )
                         LoginType.NAVER -> handleNaverLogin(
                             context = context,
                             onSuccess = { token ->
-                                viewModel.onEvent(LoginEvent.OnSocialLoginSuccess(LoginType.NAVER, token))
+                                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.NAVER, token))
                             },
                             onFailure = { error ->
-                                viewModel.onEvent(LoginEvent.OnSocialLoginFailure(LoginType.NAVER, error))
+                                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.NAVER, error))
                             }
                         )
                         LoginType.GOOGLE -> scope.launch {
@@ -96,10 +98,10 @@ fun LoginScreen(
                                 context = context,
                                 webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
                                 onSuccess = { token ->
-                                    viewModel.onEvent(LoginEvent.OnSocialLoginSuccess(LoginType.GOOGLE, token))
+                                    viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.GOOGLE, token))
                                 },
                                 onFailure = { error ->
-                                    viewModel.onEvent(LoginEvent.OnSocialLoginFailure(LoginType.GOOGLE, error))
+                                    viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.GOOGLE, error))
                                 }
                             )
                         }
@@ -109,73 +111,77 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(
-        containerColor = White,
-        snackbarHost = { DsSnackbarHost(snackbarHostState) },
-        topBar = {
-            DsTopBar(
-                title = "로그인",
-                showBackButton = true,
-                onBackClick = onBackClick
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = White,
+            snackbarHost = { DsSnackbarHost(snackbarHostState) },
+            topBar = {
+                DsTopBar(
+                    title = "로그인",
+                    showBackButton = true,
+                    onBackClick = onBackClick
+                )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                SocialLoginButton(
+                    text = "카카오로 로그인",
+                    backgroundColor = Color(0xFFFEE500),
+                    textColor = Color.Black,
+                    iconPainter = painterResource(id = R.drawable.ic_kakao),
+                    iconSize = 24.dp,
+                    onClick = { viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginClick(LoginType.KAKAO)) }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                SocialLoginButton(
+                    text = "네이버로 로그인",
+                    backgroundColor = Color(0xFF03C75A),
+                    textColor = Color.White,
+                    iconPainter = painterResource(id = R.drawable.ic_naver),
+                    onClick = { viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginClick(LoginType.NAVER)) }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                SocialLoginButton(
+                    text = "구글로 로그인",
+                    backgroundColor = Color.White,
+                    textColor = Color.Black,
+                    borderColor = Color.LightGray,
+                    iconPainter = painterResource(id = R.drawable.ic_google),
+                    iconSize = 28.dp,
+                    onClick = { viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginClick(LoginType.GOOGLE)) }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                SocialLoginButton(
+                    text = "기관 로그인",
+                    backgroundColor = Color(0xFFFF8645),
+                    textColor = Color.White,
+                    iconPainter = painterResource(id = R.drawable.ic_institution),
+                    iconSize = 24.dp,
+                    onClick = { viewModel.onEvent(LoginContract.UiEvent.OnOrganizationLoginClick) }
+                )
+            }
         }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            SocialLoginButton(
-                text = "카카오로 로그인",
-                backgroundColor = Color(0xFFFEE500),
-                textColor = Color.Black,
-                iconPainter = painterResource(id = R.drawable.ic_kakao),
-                iconSize = 24.dp,
-                onClick = { viewModel.onEvent(LoginEvent.OnSocialLoginClick(LoginType.KAKAO)) }
-            )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            SocialLoginButton(
-                text = "네이버로 로그인",
-                backgroundColor = Color(0xFF03C75A),
-                textColor = Color.White,
-                iconPainter = painterResource(id = R.drawable.ic_naver),
-                onClick = { viewModel.onEvent(LoginEvent.OnSocialLoginClick(LoginType.NAVER)) }
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            SocialLoginButton(
-                text = "구글로 로그인",
-                backgroundColor = Color.White,
-                textColor = Color.Black,
-                borderColor = Color.LightGray,
-                iconPainter = painterResource(id = R.drawable.ic_google),
-                iconSize = 28.dp,
-                onClick = { viewModel.onEvent(LoginEvent.OnSocialLoginClick(LoginType.GOOGLE)) }
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            SocialLoginButton(
-                text = "기관 로그인",
-                backgroundColor = Color(0xFFFF8645),
-                textColor = Color.White,
-                iconPainter = painterResource(id = R.drawable.ic_institution),
-                iconSize = 24.dp,
-                onClick = { viewModel.onEvent(LoginEvent.OnOrganizationLoginClick) }
-            )
-            if (uiState.isLoading) {
-                CircularProgressIndicator()
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.4f))
+                    .pointerInput(Unit) { detectTapGestures { } },
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = White)
             }
         }
     }
 }
-
 
 @Composable
 fun SocialLoginButton(
@@ -193,9 +199,7 @@ fun SocialLoginButton(
             .fillMaxWidth()
             .height(56.dp),
         shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = backgroundColor
-        ),
+        colors = ButtonDefaults.buttonColors(containerColor = backgroundColor),
         border = borderColor?.let { BorderStroke(1.dp, it) }
     ) {
         Row(
@@ -213,9 +217,7 @@ fun SocialLoginButton(
             Text(
                 text = text,
                 color = textColor,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 18.sp
-                ),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 18.sp)
             )
         }
     }

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :app:compileDebugKotlin)",
+      "Bash(./gradlew :app:compileDebugKotlin --stacktrace)",
+      "Bash(del *)",
+      "PowerShell(Remove-Item *)",
+      "mcp__ide__getDiagnostics"
+    ]
+  }
+}

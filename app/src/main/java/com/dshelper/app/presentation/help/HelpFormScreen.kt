@@ -664,9 +664,9 @@ private fun GenderSelector(
     )
 
     val genderItems = listOf(
-        GenderItem("MALE", "남자", R.drawable.ic_gender_male),
-        GenderItem("FEMALE", "여자", R.drawable.ic_gender_female),
-        GenderItem("BOTH", "둘 다 있음", R.drawable.ic_gender_both)
+        GenderItem("남", "남자", R.drawable.ic_gender_male),
+        GenderItem("여", "여자", R.drawable.ic_gender_female),
+        GenderItem("모두", "둘 다 있음", R.drawable.ic_gender_both)
     )
 
     Column {
@@ -693,8 +693,8 @@ private fun GenderSelector(
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color.White)
                         .border(
-                            width = if (isSelected) 2.dp else 1.dp,
-                            color = if (isSelected) Color(0xFF2196F3) else Color(0xFFE0E0E0),
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) Color.Black else Color(0xFFE0E0E0),
                             shape = RoundedCornerShape(12.dp)
                         )
                         .clickable { onGenderChange(item.value) },
@@ -718,7 +718,7 @@ private fun GenderSelector(
                         Text(
                             text = item.label,
                             style = MaterialTheme.typography.bodySmall.copy(
-                                color = if (isSelected) Color(0xFF2196F3) else Color(0xFFAAAAAA),
+                                color = if (isSelected) Color.Black else Color(0xFFAAAAAA),
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
                         )

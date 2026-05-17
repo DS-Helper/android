@@ -1,14 +1,18 @@
 package com.dshelper.app.presentation.mypage
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -23,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,41 +41,42 @@ fun EditNameScreen(
     onNavigateBack: () -> Unit,
     viewModel: EditNameViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(currentName) {
+        if (currentName.isNotEmpty()) {
+            viewModel.initName(currentName)
+        }
+    }
+
     LaunchedEffect(Unit) {
-        viewModel.sideEffect.collect { effect ->
+        viewModel.effect.collect { effect ->
             when (effect) {
-                is EditNameSideEffect.NavigateBack -> onNavigateBack()
-                is EditNameSideEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                EditNameContract.UiEffect.NavigateBack -> onNavigateBack()
+                is EditNameContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
             }
         }
     }
 
     Scaffold(
         snackbarHost = { DsSnackbarHost(hostState = snackbarHostState) },
+        containerColor = Color.White,
         topBar = {
             DsTopBar(
                 title = "프로필",
                 showBackButton = true,
                 onBackClick = onNavigateBack
             )
-        },
-        bottomBar = {
-            DsButton(
-                text = "수정하기",
-                enabled = uiState.name.isNotBlank(),
-                onClick = { viewModel.onEvent(EditNameEvent.OnConfirmClick) },
-                modifier = Modifier.padding(16.dp)
-            )
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color.White)
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
+                .imePadding()
         ) {
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -86,7 +92,7 @@ fun EditNameScreen(
             Text(
                 text = "이름",
                 style = MaterialTheme.typography.bodySmall.copy(
-                    color = Color(0xFFAAAAAA)
+                    color = Color(0xFF555555)
                 )
             )
 
@@ -94,7 +100,7 @@ fun EditNameScreen(
 
             OutlinedTextField(
                 value = uiState.name,
-                onValueChange = { viewModel.onEvent(EditNameEvent.OnNameChange(it)) },
+                onValueChange = { viewModel.onEvent(EditNameContract.UiEvent.OnNameChange(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),
                 singleLine = true,
@@ -106,8 +112,23 @@ fun EditNameScreen(
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
-                    onDone = { viewModel.onEvent(EditNameEvent.OnConfirmClick) }
-                )
+                    onDone = { viewModel.onEvent(EditNameContract.UiEvent.OnConfirmClick) }
+                ),
+                trailingIcon = {
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    }
+                }
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            DsButton(
+                text = if (uiState.isLoading) "" else "수정하기",
+                enabled = uiState.name.isNotBlank() && !uiState.isLoading,
+                onClick = { viewModel.onEvent(EditNameContract.UiEvent.OnConfirmClick) },
+                textAlign = TextAlign.Center,
+                modifier = Modifier
             )
         }
     }

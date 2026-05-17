@@ -1,9 +1,11 @@
 package com.dshelper.app.presentation.common
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -27,6 +29,7 @@ fun DsTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
+            .background(Color.White)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
     ) {

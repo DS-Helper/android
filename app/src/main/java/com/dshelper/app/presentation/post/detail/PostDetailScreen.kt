@@ -2,6 +2,7 @@ package com.dshelper.app.presentation.post.detail
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,13 +44,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.content.FileProvider
+import androidx.core.graphics.drawable.toBitmap
 import coil.compose.AsyncImage
+import coil.imageLoader
 import coil.request.ImageRequest
+import coil.request.SuccessResult
+import kotlinx.coroutines.launch
+import java.io.File
 import com.dshelper.app.R
 import com.dshelper.app.presentation.common.DsSnackbarHost
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.theme.BgBrand
 import com.dshelper.app.presentation.theme.BgBrandSoft
+import com.dshelper.app.presentation.theme.Gray80
 import com.dshelper.app.presentation.theme.TextBrand
 import com.dshelper.app.presentation.theme.White
 import java.text.SimpleDateFormat
@@ -63,6 +72,7 @@ fun PostDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
@@ -115,9 +125,9 @@ fun PostDetailScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = formatDate(post.createdAt),  // 날짜 + 요일
+                                text = formatDate(post.createdAt),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFFAAAAAA),
+                                color = Gray80,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -145,13 +155,17 @@ fun PostDetailScreen(
                     item {
                         Text(
                             text = post.content,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                lineHeight = MaterialTheme.typography.bodyMedium.fontSize * 1.4f
+                            )
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(32.dp))
                         uiState.postDetail?.let { post ->
                             ShareButton(
                                 onClick = {
-                                    sharePost(context, post.title, post.content)
+                                    scope.launch {
+                                        sharePost(context, post.title, post.content, post.imageUrls.firstOrNull())
+                                    }
                                 }
                             )
                         }
@@ -167,10 +181,10 @@ private fun formatDate(dateStr: String): String {
     return try {
         val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.KOREA)
         val date = inputFormat.parse(dateStr) ?: return dateStr
-        val outputFormat = SimpleDateFormat("yyyy년 MM월 dd일 (E)", Locale.KOREA)
+        val outputFormat = SimpleDateFormat("yyyy.MM.dd (E)", Locale.KOREA)
         outputFormat.format(date)
     } catch (e: Exception) {
-        dateStr  // 파싱 실패 시 원본 반환
+        dateStr
     }
 }
 
@@ -207,21 +221,44 @@ private fun ShareButton(
     }
 }
 
-// 공유 Intent 실행
-private fun sharePost(context: Context, title: String, content: String) {
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, title)
-        putExtra(
-            Intent.EXTRA_TEXT,
-            """
-            $title
-            
-            $content
-            
-            - DSHelper 앱에서 공유됨
-            """.trimIndent()
-        )
+// 공유 Intent 실행 (이미지 포함)
+private suspend fun sharePost(context: Context, title: String, content: String, imageUrl: String?) {
+    val text = "$title\n\n$content\n\n- DSHelper 앱에서 공유됨"
+
+    val imageUri = imageUrl?.let {
+        try {
+            val request = ImageRequest.Builder(context)
+                .data(it)
+                .allowHardware(false)
+                .build()
+            val result = context.imageLoader.execute(request)
+            val bitmap = (result as? SuccessResult)?.drawable?.toBitmap() ?: return@let null
+
+            val cacheDir = File(context.cacheDir, "shared_images").apply { mkdirs() }
+            val file = File(cacheDir, "share_image.jpg")
+            file.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out) }
+
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        } catch (e: Exception) {
+            null
+        }
     }
+
+    val shareIntent = if (imageUri != null) {
+        Intent(Intent.ACTION_SEND).apply {
+            type = "image/*"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, text)
+            putExtra(Intent.EXTRA_STREAM, imageUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    } else {
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+    }
+
     context.startActivity(Intent.createChooser(shareIntent, "공유하기"))
 }

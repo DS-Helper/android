@@ -1,15 +1,30 @@
 *.iml
 .gradle
-/local.properties
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# IntelliJ / Android Studio
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+
+# 로컬 환경 설정 (SDK 경로, API 키 등)
 local.properties
+
+# Firebase 설정 (API 키 포함)
+google-services.json
+GoogleService-Info.plist
+
+# 서명 키스토어 및 서명 설정
+*.jks
+*.keystore
+key.properties
+
+# 빌드 결과물
+app/release/

@@ -12,7 +12,8 @@ interface PostApi {
         @Query("page") page: Int = 1,
         @Query("size") size: Int = 10,
         @Query("sort") sort: String = "desc",
-        @Query("sortBy") sortBy: String = "createdAt"
+        @Query("sortBy") sortBy: String = "createdAt",
+        @Query("keyword") keyword: String? = null
     ): PostListResponse
 
     @GET("posts/{postId}")

@@ -1,25 +1,38 @@
 package com.dshelper.app.presentation.mypage
 
+import android.net.Uri
 import com.dshelper.app.domain.model.UserInfo
+import com.dshelper.app.presentation.base.MviEffect
+import com.dshelper.app.presentation.base.MviEvent
+import com.dshelper.app.presentation.base.MviState
 
-data class MyPageUiState(
-    val userInfo: UserInfo? = null,
-    val isLoading: Boolean = false
-)
+interface MyPageContract {
 
-sealed interface MyPageEvent {
-    data object OnProfileClick : MyPageEvent
-    data object OnHelpHistoryClick : MyPageEvent
-    data object OnInquiryClick : MyPageEvent
-    data object OnLikeClick : MyPageEvent
-    data object OnLogoutClick : MyPageEvent
-}
+    data class UiState(
+        val userInfo: UserInfo? = null,
+        val isLoading: Boolean = false,
+        val isImageUploading: Boolean = false
+    ) : MviState
 
-sealed interface MyPageSideEffect {
-    data object NavigateToProfile : MyPageSideEffect
-    data object NavigateToHelpHistory : MyPageSideEffect
-    data object NavigateToInquiry : MyPageSideEffect
-    data object NavigateToLike : MyPageSideEffect
-    data object Logout : MyPageSideEffect
-    data class ShowSnackbar(val message: String) : MyPageSideEffect
+    sealed interface UiEvent : MviEvent {
+        data object OnProfileClick : UiEvent
+        data object OnHelpHistoryClick : UiEvent
+        data object OnInquiryClick : UiEvent
+        data object OnScrapClick : UiEvent
+        data object OnLogoutClick : UiEvent
+        data object OnDeleteAccountClick : UiEvent
+        data object OnLoginStateChanged : UiEvent
+        data object OnLoggedOut : UiEvent
+        data class OnProfileImageSelected(val uri: Uri) : UiEvent
+    }
+
+    sealed interface UiEffect : MviEffect {
+        data object NavigateToProfile : UiEffect
+        data object NavigateToHelpHistory : UiEffect
+        data object NavigateToInquiry : UiEffect
+        data object NavigateToScrap : UiEffect
+        data object Logout : UiEffect
+        data object NavigateToDeleteAccount : UiEffect
+        data class ShowSnackbar(val message: String) : UiEffect
+    }
 }

@@ -1,5 +1,6 @@
 package com.dshelper.app.presentation.mypage
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,15 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.dshelper.app.navigation.Screen
 import com.dshelper.app.presentation.theme.Gray20
 
 @Composable
@@ -49,21 +46,34 @@ fun MyPageScreen(
     onLogoutClick: () -> Unit,
     onLoginClick: () -> Unit,
     onNavigateToProfile: () -> Unit,
+    onNavigateToHelpHistory: () -> Unit,
+    onNavigateToInquiry: () -> Unit,
+    onNavigateToScrap: () -> Unit,
+    onNavigateToDeleteAccount: () -> Unit,
     viewModel: MyPageViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(isLoggedIn) {
+        if (isLoggedIn) viewModel.onEvent(MyPageContract.UiEvent.OnLoginStateChanged)
+        else viewModel.onEvent(MyPageContract.UiEvent.OnLoggedOut)
+    }
+
     LaunchedEffect(Unit) {
-        viewModel.sideEffect.collect { effect ->
+        viewModel.effect.collect { effect ->
+            Log.d("MYPAGE", "effect 받음: $effect")
             when (effect) {
-                is MyPageSideEffect.NavigateToProfile -> {
-                    onNavigateToProfile()
+                MyPageContract.UiEffect.NavigateToProfile -> onNavigateToProfile()
+                MyPageContract.UiEffect.NavigateToHelpHistory -> {
+                    Log.d("MYPAGE", "NavigateToHelpHistory: $effect")
+                    onNavigateToHelpHistory()
                 }
-                is MyPageSideEffect.Logout -> onLogoutClick()
-                is MyPageSideEffect.ShowSnackbar -> {
-                    snackbarHostState.showSnackbar(effect.message)
-                }
+                MyPageContract.UiEffect.NavigateToInquiry -> onNavigateToInquiry()
+                MyPageContract.UiEffect.Logout -> onLogoutClick()
+                MyPageContract.UiEffect.NavigateToScrap -> onNavigateToScrap()
+                MyPageContract.UiEffect.NavigateToDeleteAccount -> onNavigateToDeleteAccount()
+                is MyPageContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
                 else -> {}
             }
         }
@@ -83,7 +93,6 @@ fun MyPageScreen(
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 프로필 이미지
             Box(
                 modifier = Modifier
                     .size(56.dp)
@@ -111,7 +120,6 @@ fun MyPageScreen(
             Spacer(modifier = Modifier.width(12.dp))
 
             Column {
-                // 이름
                 Text(
                     text = if (isLoggedIn) uiState.userInfo?.name ?: "" else "로그인이 필요해요",
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -119,11 +127,9 @@ fun MyPageScreen(
                     )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-
-                // 프로필 보기
                 Row(
                     modifier = Modifier.clickable {
-                        if (isLoggedIn) viewModel.onEvent(MyPageEvent.OnProfileClick)
+                        if (isLoggedIn) onNavigateToProfile()
                         else onLoginClick()
                     },
                     verticalAlignment = Alignment.CenterVertically
@@ -156,23 +162,27 @@ fun MyPageScreen(
         ) {
             MyPageMenuItem(
                 title = "도움 요청 내역",
-                onClick = { viewModel.onEvent(MyPageEvent.OnHelpHistoryClick) }
+                onClick = { onNavigateToHelpHistory() }
             )
             MyPageDivider()
             MyPageMenuItem(
                 title = "고객 문의",
-                onClick = { viewModel.onEvent(MyPageEvent.OnInquiryClick) }
+                onClick = { viewModel.onEvent(MyPageContract.UiEvent.OnInquiryClick) }
             )
             MyPageDivider()
             MyPageMenuItem(
-                title = "좋아요",
-                onClick = { viewModel.onEvent(MyPageEvent.OnLikeClick) }
+                title = "스크랩",
+                onClick = { viewModel.onEvent(MyPageContract.UiEvent.OnScrapClick) }
             )
             MyPageDivider()
             MyPageMenuItem(
                 title = "로그아웃",
-                showArrow = false,
-                onClick = { viewModel.onEvent(MyPageEvent.OnLogoutClick) }
+                onClick = { viewModel.onEvent(MyPageContract.UiEvent.OnLogoutClick) }
+            )
+            MyPageDivider()
+            MyPageMenuItem(
+                title = "계정 삭제",
+                onClick = { viewModel.onEvent(MyPageContract.UiEvent.OnDeleteAccountClick) }
             )
         }
     }
@@ -181,7 +191,6 @@ fun MyPageScreen(
 @Composable
 private fun MyPageMenuItem(
     title: String,
-    showArrow: Boolean = true,
     onClick: () -> Unit
 ) {
     Row(
@@ -196,14 +205,12 @@ private fun MyPageMenuItem(
             text = title,
             style = MaterialTheme.typography.bodyMedium
         )
-        if (showArrow) {
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = Color(0xFFAAAAAA),
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = Color(0xFFAAAAAA),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 

@@ -1,6 +1,5 @@
 package com.dshelper.app.presentation.help
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dshelper.app.data.api.dto.PersonalReservationRequest
@@ -21,7 +20,6 @@ import javax.inject.Inject
 class HelpFormViewModel @Inject constructor(
     private val getPreReservedTimesUseCase: GetPreReservedTimesUseCase,
     private val postPersonalReservationUseCase: PostPersonalReservationUseCase
-
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -67,14 +65,15 @@ class HelpFormViewModel @Inject constructor(
                     it.copy(
                         selectedDay = event.day,
                         startTime = null,
-                        endTime = null,     // 날짜 바뀌면 시간 초기화
+                        endTime = null,
                         reservedTimes = emptyList()
                     )
                 }
-                loadReservedTimes()  // ✅ 날짜 선택 시 API 호출
+                loadReservedTimes()
             }
             is HelpFormEvent.OnTimeSelect -> {
                 val state = _uiState.value
+                if (state.reservedTimes.contains(event.time)) return
                 when {
                     state.startTime == null -> handleFirstTimeSelect(event.time)
                     state.startTime == event.time -> {
@@ -122,9 +121,7 @@ class HelpFormViewModel @Inject constructor(
                 _uiState.update { it.copy(specialNote = event.note) }
             }
             is HelpFormEvent.OnReserveClick -> {
-                viewModelScope.launch {
-                    _sideEffect.emit(HelpFormSideEffect.NavigateToComplete)
-                }
+                reserve()
             }
             is HelpFormEvent.OnBackClick -> {
                 viewModelScope.launch {
@@ -143,7 +140,6 @@ class HelpFormViewModel @Inject constructor(
     }
 
     private fun loadReservedTimes() {
-        Log.d("HelpFormViewModel", "loadReservedTimes called")
         val state = _uiState.value
         val day = state.selectedDay ?: return
         val date = String.format("%d-%02d-%02d", state.selectedYear, state.selectedMonth, day)
@@ -152,7 +148,7 @@ class HelpFormViewModel @Inject constructor(
             _uiState.update { it.copy(isTimesLoading = true) }
             getPreReservedTimesUseCase(date)
                 .onSuccess { times ->
-                    _uiState.update { it.copy(reservedTimes = times) }  // ✅
+                    _uiState.update { it.copy(reservedTimes = times) }
                 }
                 .onFailure { error ->
                     _sideEffect.emit(HelpFormSideEffect.ShowSnackbar(error.message ?: "시간 조회 실패"))
@@ -162,6 +158,13 @@ class HelpFormViewModel @Inject constructor(
     }
 
     private fun handleFirstTimeSelect(time: String) {
+        val state = _uiState.value
+        if (state.reservedTimes.contains(time)) {
+            viewModelScope.launch {
+                _sideEffect.emit(HelpFormSideEffect.ShowSnackbar("이미 예약된 시간입니다."))
+            }
+            return
+        }
         if (time == "17:00") {
             viewModelScope.launch {
                 _sideEffect.emit(HelpFormSideEffect.ShowSnackbar("시작 시간은 오후 5시가 안 돼요."))
@@ -171,11 +174,10 @@ class HelpFormViewModel @Inject constructor(
         }
     }
 
-    // 최대 3시간 초과 여부 체크
     private fun isExceedMaxTime(startTime: String, selectedTime: String): Boolean {
         val startMinutes = timeToMinutes(startTime)
         val selectedMinutes = timeToMinutes(selectedTime)
-        return selectedMinutes - startMinutes > 180  // 3시간 = 180분
+        return selectedMinutes - startMinutes > 180
     }
 
     private fun timeToMinutes(time: String): Int {
@@ -186,35 +188,29 @@ class HelpFormViewModel @Inject constructor(
     private fun reserve() {
         val state = _uiState.value
         val day = state.selectedDay ?: return
-        val visitDate = String.format(
-            "%d-%02d-%02d",
-            state.selectedYear,
-            state.selectedMonth,
-            day
+        val visitDate = String.format("%d-%02d-%02d", state.selectedYear, state.selectedMonth, day)
+        val request = PersonalReservationRequest(
+            name = state.name,
+            phoneNumber = state.phone,
+            visitDate = visitDate,
+            startTime = state.startTime ?: "",
+            endTime = state.endTime ?: "",
+            address = "${state.address} ${state.detailAddress}".trim(),
+            requirement = state.helpContent,
+            recipientGenderType = state.gender,
+            recipientNumber = state.helpCount,
+            note = state.specialNote
         )
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            postPersonalReservationUseCase(
-                PersonalReservationRequest(
-                    name = state.name,
-                    phoneNumber = state.phone,
-                    visitDate = visitDate,
-                    startTime = state.startTime ?: "",
-                    endTime = state.endTime ?: "",
-                    address = "${state.address} ${state.detailAddress}".trim(),  // 주소 + 상세주소 합침
-                    requirement = state.helpContent,
-                    recipientGenderType = state.gender,
-                    recipientNumber = state.helpCount,
-                    note = state.specialNote
-                )
-            ).onSuccess {
-                _sideEffect.emit(HelpFormSideEffect.NavigateToComplete)
-            }.onFailure { error ->
-                _sideEffect.emit(
-                    HelpFormSideEffect.ShowSnackbar(error.message ?: "예약 실패")
-                )
-            }
+            postPersonalReservationUseCase(request)
+                .onSuccess {
+                    _sideEffect.emit(HelpFormSideEffect.NavigateToComplete)
+                }
+                .onFailure {
+                    _sideEffect.emit(HelpFormSideEffect.ShowSnackbar("예약에 실패하였습니다."))
+                }
             _uiState.update { it.copy(isLoading = false) }
         }
     }

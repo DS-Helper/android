@@ -10,13 +10,15 @@ class GetPostsUseCase @Inject constructor(
     suspend operator fun invoke(
         page: Int = 0,
         sort: String = "desc",
-        sortBy: String = "createdAt"
+        sortBy: String = "createdAt",
+        keyword: String? = null
     ): Result<PostListResult> {
         return postRepository.getPosts(
             page = page,
             size = 10,
             sort = sort,
-            sortBy = sortBy
+            sortBy = sortBy,
+            keyword = keyword
         )
     }
 }

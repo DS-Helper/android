@@ -19,10 +19,11 @@ class PostRepositoryImpl @Inject constructor(
         page: Int,
         size: Int,
         sort: String,
-        sortBy: String
+        sortBy: String,
+        keyword: String?
     ): Result<PostListResult> {
         return runCatching {
-            val response = postApi.getPosts(page, size, sort, sortBy)
+            val response = postApi.getPosts(page, size, sort, sortBy, keyword)
             PostListResult(
                 posts = response.posts.map { it.toDomain() },
                 hasNext = response.page.hasNext,

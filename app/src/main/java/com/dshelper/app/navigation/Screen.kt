@@ -19,10 +19,24 @@ sealed class Screen(val route: String) {
 
     // 소통 탭
     object Community : Screen("community")
+    object CommunityDetail : Screen("community_detail/{boardId}") {
+        fun createRoute(boardId: String) = "community_detail/$boardId"
+    }
+
+    object CommunityWrite : Screen("community_write")
+    object CommunityEdit : Screen("community_edit/{boardId}") {
+        fun createRoute(boardId: String) = "community_edit/$boardId"
+    }
 
     // 마이 탭
     object MyPage : Screen("my_page")
     object Profile : Screen("profile")
-    object EditName : Screen("edit_name")
+    object EditName : Screen("edit_name/{currentName}") {
+        fun createRoute(currentName: String) = "edit_name/${android.net.Uri.encode(currentName)}"
+    }
+    object HelpHistory : Screen("help_history")
+    object Inquiry : Screen("inquiry")
+    object Like : Screen("like")
+    object DeleteAccount : Screen("delete_account")
 
 }

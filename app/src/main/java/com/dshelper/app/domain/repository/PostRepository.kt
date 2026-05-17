@@ -8,7 +8,8 @@ interface PostRepository {
         page: Int,
         size: Int,
         sort: String,
-        sortBy: String
+        sortBy: String,
+        keyword: String? = null
     ): Result<PostListResult>
 
     suspend fun getPostDetail(postId: String): Result<PostDetail>

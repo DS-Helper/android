@@ -1,5 +1,8 @@
 package com.dshelper.app.presentation.mypage
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,19 +32,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.dshelper.app.presentation.common.DsTopBar
 
 @Composable
 fun ProfileScreen(
-    onClickEditName: () -> Unit,
+    onClickEditName: (String) -> Unit,
     onNavigateBack: () -> Unit,
     viewModel: MyPageViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     val userInfo = uiState.userInfo
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let { viewModel.onEvent(MyPageContract.UiEvent.OnProfileImageSelected(it)) }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -59,6 +72,11 @@ fun ProfileScreen(
             modifier = Modifier
                 .size(80.dp)
                 .align(Alignment.CenterHorizontally)
+                .clickable {
+                    imagePickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
         ) {
             Box(
                 modifier = Modifier
@@ -67,30 +85,46 @@ fun ProfileScreen(
                     .background(Color(0xFFE0E0E0)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "프로필",
-                    tint = Color(0xFFAAAAAA),
-                    modifier = Modifier.size(48.dp)
-                )
+                if (userInfo?.profileImageUrl?.isNotEmpty() == true) {
+                    AsyncImage(
+                        model = userInfo.profileImageUrl,
+                        contentDescription = "프로필",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "프로필",
+                        tint = Color(0xFFAAAAAA),
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
             }
 
-            // 카메라 아이콘
+            // 카메라 아이콘 (업로드 중에는 로딩 표시)
             Box(
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
                     .background(Color(0xFFE0E0E0))
-                    .align(Alignment.BottomEnd)
-                    .clickable { /* 추후 구현 */ },
+                    .align(Alignment.BottomEnd),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "사진 변경",
-                    tint = Color(0xFF888888),
-                    modifier = Modifier.size(14.dp)
-                )
+                if (uiState.isImageUploading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                        color = Color(0xFF888888)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.CameraAlt,
+                        contentDescription = "사진 변경",
+                        tint = Color(0xFF888888),
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
             }
         }
 
@@ -102,15 +136,13 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
-            ProfileInfoItem(label = "이름", value = userInfo?.name ?: "", showArrow = true)
+            ProfileInfoItem(label = "이름", value = userInfo?.name ?: "", showArrow = true) { onClickEditName(userInfo?.name ?: "") }
             ProfileDivider()
             ProfileInfoItem(label = "이메일", value = userInfo?.email ?: "")
             ProfileDivider()
             ProfileInfoItem(label = "생년월일", value = userInfo?.birthYear ?: "")
             ProfileDivider()
             ProfileInfoItem(label = "전화번호", value = userInfo?.phoneNumber ?: "")
-            ProfileDivider()
-            ProfileInfoItem(label = "성별", value = userInfo?.gender ?: "")
         }
     }
 }

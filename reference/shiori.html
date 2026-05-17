@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #F5F1EA;
+    --surface:  #EDE7DB;
+    --surface2: #E4DDD0;
+    --border:   rgba(90,65,40,0.13);
+    --text:     #2A1F12;
+    --muted:    #8A7360;
+    --accent:   #7A5840;
+    --accent2:  #A67C52;
+    --green:    #4E7258;
+    --red:      #8C4040;
+    --highlight:#D4B48A;
+    --paper:    #FAF7F2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.5;
+  }
+
+  .app-wrapper {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    max-width: 1100px;
+    width: 100%;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(24px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── 폰 프레임 ── */
+  .phone-frame {
+    flex-shrink: 0;
+    width: 320px;
+    background: #1A1410;
+    border-radius: 44px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.06),
+      0 40px 80px rgba(0,0,0,0.35),
+      0 8px 20px rgba(0,0,0,0.2);
+    position: relative;
+  }
+
+  .phone-notch {
+    width: 80px; height: 22px;
+    background: #1A1410;
+    border-radius: 0 0 14px 14px;
+    margin: 0 auto 4px;
+    position: relative; z-index: 2;
+  }
+
+  .phone-screen {
+    background: var(--paper);
+    border-radius: 32px;
+    overflow: hidden;
+    height: 620px;
+    position: relative;
+  }
+
+  /* ── 탭 전환 ── */
+  .tab-content { display: none; height: 100%; flex-direction: column; }
+  .tab-content.active { display: flex; }
+
+  /* ── 홈 화면 ── */
+  .home-header {
+    padding: 28px 20px 16px;
+    background: var(--paper);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .home-greeting {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .home-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .home-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .home-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    scrollbar-width: none;
+  }
+  .home-scroll::-webkit-scrollbar { display: none; }
+
+  .streak-bar {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    border: 0.5px solid var(--border);
+  }
+
+  .streak-left { display: flex; align-items: center; gap: 10px; }
+  .streak-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .streak-num { font-size: 18px; font-weight: 500; color: var(--accent); }
+  .streak-label { font-size: 10px; color: var(--muted); }
+  .streak-dots { display: flex; gap: 4px; }
+  .s-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+  }
+  .s-dot.on { background: var(--accent); }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  .mission-card {
+    background: var(--accent);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mission-card::after {
+    content: '栞';
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 40px;
+    color: rgba(255,255,255,0.08);
+    line-height: 1;
+  }
+
+  .mission-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .mission-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .mission-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+  }
+
+  .bookmark-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .bookmark-item:hover { opacity: 0.7; }
+  .bookmark-item:last-child { border-bottom: none; }
+
+  .bookmark-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent2);
+    margin-top: 6px; flex-shrink: 0;
+  }
+
+  .bookmark-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 2px;
+  }
+
+  .bookmark-kr { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .bookmark-src { font-size: 9px; color: var(--accent2); }
+
+  /* ── 글자 화면 ── */
+  .kana-header {
+    padding: 24px 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .kana-tabs {
+    display: flex;
+    gap: 0;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 3px;
+    margin-top: 12px;
+  }
+
+  .kana-tab {
+    flex: 1; text-align: center;
+    padding: 5px; font-size: 11px;
+    color: var(--muted); border-radius: 6px;
+    cursor: pointer; transition: all 0.2s;
+    font-weight: 500;
+  }
+  .kana-tab.active {
+    background: var(--paper);
+    color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .kana-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 16px 20px;
+    scrollbar-width: none;
+  }
+  .kana-scroll::-webkit-scrollbar { display: none; }
+
+  .kana-row-label {
+    font-size: 10px; color: var(--muted);
+    margin-bottom: 6px; margin-top: 10px;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+
+  .kana-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+
+  .kana-cell {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    border: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .kana-cell:hover { background: var(--surface2); }
+  .kana-cell.learned {
+    background: rgba(122,88,64,0.1);
+    border-color: rgba(122,88,64,0.25);
+  }
+
+  .kana-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    color: var(--text);
+    display: block;
+    line-height: 1.2;
+  }
+  .kana-cell.learned .kana-jp { color: var(--accent); }
+
+  .kana-ro {
+    font-size: 9px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .kana-empty {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .quiz-btn-wrap {
+    padding: 12px 20px 16px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* ── 퀴즈 화면 ── */
+  .quiz-screen {
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .quiz-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-track {
+    flex: 1; height: 3px;
+    background: var(--surface);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .quiz-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    width: 30%;
+    transition: width 0.4s ease;
+  }
+
+  .quiz-count { font-size: 11px; color: var(--muted); }
+
+  .quiz-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 40px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    border: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .quiz-char {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 72px;
+    color: var(--text);
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .quiz-hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .quiz-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .choice-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .choice-btn:hover { background: var(--surface2); }
+  .choice-btn.correct {
+    background: rgba(78,114,88,0.12);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .choice-btn.wrong {
+    background: rgba(140,64,64,0.1);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .quiz-feedback {
+    text-align: center;
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 500;
+    min-height: 18px;
+  }
+
+  /* ── 문장 분석 화면 ── */
+  .analysis-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .analysis-header {
+    padding: 24px 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .analysis-input {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 12px;
+    border: 0.5px solid var(--border);
+    margin-top: 12px;
+  }
+
+  .analysis-input input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .analysis-input input::placeholder { color: var(--muted); }
+
+  .analysis-input-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    white-space: nowrap;
+  }
+
+  .analysis-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    scrollbar-width: none;
+  }
+  .analysis-scroll::-webkit-scrollbar { display: none; }
+
+  .sentence-box {
+    background: rgba(212,180,138,0.25);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    border: 0.5px solid rgba(122,88,64,0.2);
+  }
+
+  .sentence-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 2;
+    margin-bottom: 6px;
+  }
+
+  .word-chip {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin: 1px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    font-family: 'Noto Serif JP', serif;
+  }
+  .word-chip:hover { opacity: 0.8; }
+
+  .sentence-kr {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .grammar-item {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-left: 2px solid var(--green);
+  }
+
+  .grammar-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--green);
+    margin-bottom: 3px;
+  }
+
+  .grammar-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .word-detail-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .word-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    color: var(--accent);
+    font-weight: 500;
+    min-width: 36px;
+  }
+
+  .word-info .reading { font-size: 10px; color: var(--muted); }
+  .word-info .meaning { font-size: 12px; color: var(--text); font-weight: 500; margin-top: 1px; }
+
+  .word-tag {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--tag-bg, var(--surface2));
+    color: var(--muted);
+    border: 0.5px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .save-all-btn {
+    padding: 0 20px 16px;
+    border-top: 0.5px solid var(--border);
+    padding-top: 12px;
+  }
+
+  /* ── 단어장 화면 ── */
+  .vocab-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .vocab-header {
+    padding: 24px 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .vocab-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+    border: 0.5px solid var(--border);
+  }
+
+  .stat-num { font-size: 18px; font-weight: 500; color: var(--accent); }
+  .stat-lbl { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+  .vocab-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 14px 20px;
+    scrollbar-width: none;
+  }
+  .vocab-scroll::-webkit-scrollbar { display: none; }
+
+  .flashcard {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    margin-bottom: 12px;
+    border: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .flashcard::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--highlight) 100%);
+    opacity: 0.4;
+  }
+  .flashcard:hover { transform: translateY(-2px); }
+
+  .fc-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 36px;
+    color: var(--text);
+    font-weight: 300;
+    margin-bottom: 6px;
+  }
+
+  .fc-reading { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .fc-meaning { font-size: 14px; color: var(--accent); font-weight: 500; }
+  .fc-source { font-size: 10px; color: var(--muted); margin-top: 8px; }
+
+  .fc-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .fc-btn {
+    padding: 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    border: 0.5px solid var(--border);
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .fc-btn:hover { opacity: 0.75; }
+  .fc-btn.again { background: rgba(140,64,64,0.1); color: var(--red); border-color: rgba(140,64,64,0.2); }
+  .fc-btn.know  { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── 공통 네비게이션 ── */
+  .nav-bar {
+    display: flex;
+    border-top: 0.5px solid var(--border);
+    background: var(--paper);
+    padding: 8px 0 10px;
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    padding: 2px 0;
+  }
+  .nav-item:hover { opacity: 0.7; }
+
+  .nav-icon {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .nav-label {
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .nav-item.active .nav-label { color: var(--accent); }
+  .nav-item.active .nav-icon { color: var(--accent); }
+
+  /* ── 오른쪽 패널 ── */
+  .right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel-card {
+    background: var(--paper);
+    border-radius: 18px;
+    padding: 24px;
+    border: 0.5px solid var(--border);
+  }
+
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .panel-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+
+  .feature-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .feature-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .feature-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .feature-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .feature-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .phase-badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 500;
+    padding: 3px 9px; border-radius: 99px;
+    margin-bottom: 14px;
+  }
+  .phase-badge.p1 { background: rgba(78,114,88,0.12); color: var(--green); }
+  .phase-badge.p2 { background: rgba(122,88,64,0.1); color: var(--accent); }
+
+  .tech-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .tech-chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 0.5px solid var(--border);
+    font-weight: 500;
+  }
+
+  .store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .store-btn:hover { opacity: 0.85; }
+
+  .screen-header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ── 폰 프레임 ── -->
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-screen">
+
+      <!-- 홈 -->
+      <div class="tab-content active" id="tab-home">
+        <div class="home-header">
+          <div class="home-greeting">안녕하세요 👋</div>
+          <div class="home-title">shiori</div>
+          <div class="home-sub">좋아하는 문장으로 배우는 일본어</div>
+        </div>
+        <div class="home-scroll">
+          <div class="streak-bar">
+            <div class="streak-left">
+              <div class="streak-icon">🔖</div>
+              <div>
+                <div class="streak-num">12</div>
+                <div class="streak-label">연속 학습일</div>
+              </div>
+            </div>
+            <div class="streak-dots">
+              <div class="s-dot on"></div><div class="s-dot on"></div>
+              <div class="s-dot on"></div><div class="s-dot on"></div>
+              <div class="s-dot on"></div><div class="s-dot"></div>
+              <div class="s-dot"></div>
+            </div>
+          </div>
+
+          <div class="mission-card">
+            <div class="mission-label">오늘의 미션</div>
+            <div class="mission-text">히라가나 さ행 퀴즈</div>
+            <div class="mission-sub">5문제 · 약 2분</div>
+          </div>
+
+          <div class="section-title">내 책갈피</div>
+          <div class="bookmark-item">
+            <div class="bookmark-dot"></div>
+            <div>
+              <div class="bookmark-jp">君の名前を呼ぶたびに</div>
+              <div class="bookmark-kr">네 이름을 부를 때마다</div>
+              <div class="bookmark-src">YOASOBI · 아이돌</div>
+            </div>
+          </div>
+          <div class="bookmark-item">
+            <div class="bookmark-dot"></div>
+            <div>
+              <div class="bookmark-jp">雨の音が好きだ</div>
+              <div class="bookmark-kr">빗소리가 좋아</div>
+              <div class="bookmark-src">드라마 · 언제나 5월</div>
+            </div>
+          </div>
+          <div class="bookmark-item">
+            <div class="bookmark-dot"></div>
+            <div>
+              <div class="bookmark-jp">また明日ね</div>
+              <div class="bookmark-kr">내일 또 봐</div>
+              <div class="bookmark-src">직접 입력</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item active" onclick="switchTab('home')">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">홈</div>
+          </div>
+          <div class="nav-item" onclick="switchTab('kana')">
+            <div class="nav-icon">あ</div>
+            <div class="nav-label">글자</div>
+          </div>
+          <div class="nav-item" onclick="switchTab('analysis')">
+            <div class="nav-icon">文</div>
+            <div class="nav-label">문장</div>
+          </div>
+          <div class="nav-item" onclick="switchTab('vocab')">
+            <div class="nav-icon">📚</div>
+            <div class="nav-label">단어장</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 글자 학습 -->
+      <div class="tab-content" id="tab-kana">
+        <div class="kana-header">
+          <div class="screen-header-title">글자 학습</div>
+          <div class="kana-tabs">
+            <div class="kana-tab active">히라가나</div>
+            <div class="kana-tab">가타카나</div>
+            <div class="kana-tab">탁음</div>
+          </div>
+        </div>
+        <div class="kana-scroll">
+          <div class="kana-row-label">あ행</div>
+          <div class="kana-row">
+            <div class="kana-cell learned"><span class="kana-jp">あ</span><span class="kana-ro">a</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">い</span><span class="kana-ro">i</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">う</span><span class="kana-ro">u</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">え</span><span class="kana-ro">e</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">お</span><span class="kana-ro">o</span></div>
+          </div>
+          <div class="kana-row-label">か행</div>
+          <div class="kana-row">
+            <div class="kana-cell learned"><span class="kana-jp">か</span><span class="kana-ro">ka</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">き</span><span class="kana-ro">ki</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">く</span><span class="kana-ro">ku</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">け</span><span class="kana-ro">ke</span></div>
+            <div class="kana-cell learned"><span class="kana-jp">こ</span><span class="kana-ro">ko</span></div>
+          </div>
+          <div class="kana-row-label">さ행 · 학습 중</div>
+          <div class="kana-row">
+            <div class="kana-cell"><span class="kana-jp">さ</span><span class="kana-ro">sa</span></div>
+            <div class="kana-cell"><span class="kana-jp">し</span><span class="kana-ro">si</span></div>
+            <div class="kana-cell"><span class="kana-jp">す</span><span class="kana-ro">su</span></div>
+            <div class="kana-cell"><span class="kana-jp">せ</span><span class="kana-ro">se</span></div>
+            <div class="kana-cell"><span class="kana-jp">そ</span><span class="kana-ro">so</span></div>
+          </div>
+          <div class="kana-row-label">た행</div>
+          <div class="kana-row">
+            <div class="kana-cell"><span class="kana-jp">た</span><span class="kana-ro">ta</span></div>
+            <div class="kana-cell"><span class="kana-jp">ち</span><span class="kana-ro">chi</span></div>
+            <div class="kana-cell"><span class="kana-jp">つ</span><span class="kana-ro">tsu</span></div>
+            <div class="kana-cell"><span class="kana-jp">て</span><span class="kana-ro">te</span></div>
+            <div class="kana-cell"><span class="kana-jp">と</span><span class="kana-ro">to</span></div>
+          </div>
+          <div class="kana-row-label">な행</div>
+          <div class="kana-row">
+            <div class="kana-cell"><span class="kana-jp">な</span><span class="kana-ro">na</span></div>
+            <div class="kana-cell"><span class="kana-jp">に</span><span class="kana-ro">ni</span></div>
+            <div class="kana-cell"><span class="kana-jp">ぬ</span><span class="kana-ro">nu</span></div>
+            <div class="kana-cell"><span class="kana-jp">ね</span><span class="kana-ro">ne</span></div>
+            <div class="kana-cell"><span class="kana-jp">の</span><span class="kana-ro">no</span></div>
+          </div>
+        </div>
+        <div class="quiz-btn-wrap">
+          <button class="btn-primary" onclick="switchTab('quiz')">さ행 퀴즈 시작 →</button>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item" onclick="switchTab('home')"><div class="nav-icon">🏠</div><div class="nav-label">홈</div></div>
+          <div class="nav-item active" onclick="switchTab('kana')"><div class="nav-icon">あ</div><div class="nav-label">글자</div></div>
+          <div class="nav-item" onclick="switchTab('analysis')"><div class="nav-icon">文</div><div class="nav-label">문장</div></div>
+          <div class="nav-item" onclick="switchTab('vocab')"><div class="nav-icon">📚</div><div class="nav-label">단어장</div></div>
+        </div>
+      </div>
+
+      <!-- 퀴즈 -->
+      <div class="tab-content" id="tab-quiz">
+        <div class="quiz-screen">
+          <div class="quiz-progress-row">
+            <div style="font-size:12px; color:var(--muted); cursor:pointer;" onclick="switchTab('kana')">← 돌아가기</div>
+            <div class="quiz-track"><div class="quiz-fill" id="quiz-fill"></div></div>
+            <div class="quiz-count" id="quiz-count">1 / 5</div>
+          </div>
+          <div class="quiz-card">
+            <span class="quiz-char" id="quiz-char">さ</span>
+            <div class="quiz-hint">발음을 고르세요</div>
+          </div>
+          <div class="quiz-choices" id="quiz-choices">
+            <div class="choice-btn" onclick="answerQuiz(this,'sa')">sa</div>
+            <div class="choice-btn" onclick="answerQuiz(this,'ka')">ka</div>
+            <div class="choice-btn" onclick="answerQuiz(this,'ta')">ta</div>
+            <div class="choice-btn" onclick="answerQuiz(this,'na')">na</div>
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+          <div style="flex:1;"></div>
+        </div>
+      </div>
+
+      <!-- 문장 분석 -->
+      <div class="tab-content" id="tab-analysis">
+        <div class="analysis-screen">
+          <div class="analysis-header">
+            <div class="screen-header-title">문장 분석</div>
+            <div class="analysis-input">
+              <input type="text" placeholder="가사 URL 또는 일본어 입력..." />
+              <button class="analysis-input-btn">분석</button>
+            </div>
+          </div>
+          <div class="analysis-scroll">
+            <div class="sentence-box">
+              <div class="sentence-jp">
+                <span class="word-chip">君</span>の
+                <span class="word-chip">名前</span>を
+                <span class="word-chip">呼ぶ</span>たびに
+              </div>
+              <div class="sentence-kr">네 이름을 부를 때마다</div>
+            </div>
+
+            <div class="section-title">문법 분석</div>
+            <div class="grammar-item">
+              <div class="grammar-title">〜たびに · 문법 패턴</div>
+              <div class="grammar-desc">~할 때마다. 반복되는 동작마다 같은 감정이나 상황이 일어남을 표현할 때 써요</div>
+            </div>
+            <div class="grammar-item">
+              <div class="grammar-title">呼ぶ · 5단동사 (う단)</div>
+              <div class="grammar-desc">부르다. 呼ば-呼び-呼ぶ-呼べ-呼ぼ 형태로 활용해요</div>
+            </div>
+
+            <div class="section-title" style="margin-top:14px;">단어</div>
+            <div class="word-detail-card">
+              <div class="word-jp">君</div>
+              <div class="word-info">
+                <div class="reading">きみ · kimi</div>
+                <div class="meaning">너, 당신</div>
+              </div>
+              <div class="word-tag">대명사</div>
+            </div>
+            <div class="word-detail-card">
+              <div class="word-jp">名前</div>
+              <div class="word-info">
+                <div class="reading">なまえ · namae</div>
+                <div class="meaning">이름</div>
+              </div>
+              <div class="word-tag">N4</div>
+            </div>
+            <div class="word-detail-card">
+              <div class="word-jp">呼ぶ</div>
+              <div class="word-info">
+                <div class="reading">よぶ · yobu</div>
+                <div class="meaning">부르다</div>
+              </div>
+              <div class="word-tag">5단동사</div>
+            </div>
+          </div>
+          <div class="save-all-btn">
+            <button class="btn-primary">단어 3개 저장하기</button>
+          </div>
+          <div class="nav-bar">
+            <div class="nav-item" onclick="switchTab('home')"><div class="nav-icon">🏠</div><div class="nav-label">홈</div></div>
+            <div class="nav-item" onclick="switchTab('kana')"><div class="nav-icon">あ</div><div class="nav-label">글자</div></div>
+            <div class="nav-item active" onclick="switchTab('analysis')"><div class="nav-icon">文</div><div class="nav-label">문장</div></div>
+            <div class="nav-item" onclick="switchTab('vocab')"><div class="nav-icon">📚</div><div class="nav-label">단어장</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 단어장 -->
+      <div class="tab-content" id="tab-vocab">
+        <div class="vocab-screen">
+          <div class="vocab-header">
+            <div class="screen-header-title">내 단어장</div>
+            <div class="vocab-stats">
+              <div class="stat-pill"><div class="stat-num">127</div><div class="stat-lbl">전체</div></div>
+              <div class="stat-pill"><div class="stat-num">8</div><div class="stat-lbl">오늘 복습</div></div>
+              <div class="stat-pill"><div class="stat-num">89</div><div class="stat-lbl">암기 완료</div></div>
+            </div>
+          </div>
+          <div class="vocab-scroll">
+            <div class="section-title">복습 카드</div>
+            <div class="flashcard">
+              <div class="fc-jp">名前</div>
+              <div class="fc-reading">なまえ</div>
+              <div class="fc-meaning">이름</div>
+              <div class="fc-source">YOASOBI · 아이돌에서 저장</div>
+            </div>
+            <div class="fc-actions">
+              <div class="fc-btn again">다시 볼게요</div>
+              <div class="fc-btn know">알아요 ✓</div>
+            </div>
+            <div class="section-title">전체 단어</div>
+            <div class="word-detail-card">
+              <div class="word-jp">君</div>
+              <div class="word-info"><div class="reading">きみ</div><div class="meaning">너, 당신</div></div>
+              <div class="word-tag">암기완료</div>
+            </div>
+            <div class="word-detail-card">
+              <div class="word-jp">呼ぶ</div>
+              <div class="word-info"><div class="reading">よぶ</div><div class="meaning">부르다</div></div>
+              <div class="word-tag">복습 중</div>
+            </div>
+            <div class="word-detail-card">
+              <div class="word-jp">好き</div>
+              <div class="word-info"><div class="reading">すき</div><div class="meaning">좋아하다</div></div>
+              <div class="word-tag">암기완료</div>
+            </div>
+          </div>
+          <div class="nav-bar">
+            <div class="nav-item" onclick="switchTab('home')"><div class="nav-icon">🏠</div><div class="nav-label">홈</div></div>
+            <div class="nav-item" onclick="switchTab('kana')"><div class="nav-icon">あ</div><div class="nav-label">글자</div></div>
+            <div class="nav-item" onclick="switchTab('analysis')"><div class="nav-icon">文</div><div class="nav-label">문장</div></div>
+            <div class="nav-item active" onclick="switchTab('vocab')"><div class="nav-icon">📚</div><div class="nav-label">단어장</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── 오른쪽 설명 패널 ── -->
+  <div class="right-panel">
+
+    <div class="panel-card">
+      <div class="panel-title">shiori</div>
+      <div class="panel-sub">좋아하는 노래 가사로 배우는<br>나만의 일본어 첫걸음</div>
+      <button class="store-btn">🔖 플레이스토어 출시 예정</button>
+    </div>
+
+    <div class="panel-card">
+      <div class="phase-badge p1">Phase 1 · 지금 바로 개발</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div>
+            <div class="feature-text">히라가나 · 가타카나 학습표</div>
+            <div class="feature-sub">46자 전체, 행별 학습 진도 추적</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div>
+            <div class="feature-text">랜덤 글자 퀴즈</div>
+            <div class="feature-sub">4지선다, 틀린 글자 재시험 루프</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div>
+            <div class="feature-text">로컬 큐레이션 문장</div>
+            <div class="feature-sub">YOASOBI 등 인기 가사 20개 내장</div>
+          </div>
+        </div>
+      </div>
+      <div class="tech-row">
+        <span class="tech-chip">Jetpack Compose</span>
+        <span class="tech-chip">Room DB</span>
+        <span class="tech-chip">MVI</span>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="phase-badge p2">Phase 2 · 핵심 차별화</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div>
+            <div class="feature-text">문장 분석 (형태소 + Claude API)</div>
+            <div class="feature-sub">단어 분리 → 한국어 문법 설명 자동 생성</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div>
+            <div class="feature-text">URL 크롤링 · OCR 사진 인식</div>
+            <div class="feature-sub">가사 사이트 URL, 애니 자막 스크린샷</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div>
+            <div class="feature-text">SM-2 플래시카드 복습</div>
+            <div class="feature-sub">망각 곡선 기반 간격 반복 알림</div>
+          </div>
+        </div>
+      </div>
+      <div class="tech-row">
+        <span class="tech-chip">Claude API</span>
+        <span class="tech-chip">Kuromoji</span>
+        <span class="tech-chip">ML Kit OCR</span>
+        <span class="tech-chip">Firebase</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const quizData = [
+  { char: 'さ', answer: 'sa', choices: ['sa','ka','ta','na'] },
+  { char: 'し', answer: 'si', choices: ['su','si','se','so'] },
+  { char: 'す', answer: 'su', choices: ['sa','si','su','se'] },
+  { char: 'せ', answer: 'se', choices: ['se','so','sa','si'] },
+  { char: 'そ', answer: 'so', choices: ['ta','na','so','ka'] },
+];
+let qIdx = 0, answered = false;
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'quiz') initQuiz();
+}
+
+function initQuiz() {
+  qIdx = 0; answered = false;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const q = quizData[qIdx];
+  document.getElementById('quiz-char').textContent = q.char;
+  document.getElementById('quiz-count').textContent = (qIdx+1) + ' / ' + quizData.length;
+  document.getElementById('quiz-fill').style.width = ((qIdx / quizData.length) * 100) + '%';
+  document.getElementById('quiz-feedback').textContent = '';
+  answered = false;
+
+  const choicesEl = document.getElementById('quiz-choices');
+  choicesEl.innerHTML = '';
+  const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
+  shuffled.forEach(c => {
+    const btn = document.createElement('div');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => answerQuiz(btn, c);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function answerQuiz(el, val) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[qIdx];
+  const isCorrect = val === q.answer;
+  el.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  if (!isCorrect) {
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      if (b.textContent === q.answer) b.classList.add('correct');
+    });
+  }
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.color = isCorrect ? 'var(--green)' : 'var(--red)';
+  fb.textContent = isCorrect
+    ? '정답! ' + q.char + ' = ' + q.answer
+    : '아쉽네요. ' + q.char + ' = ' + q.answer;
+
+  setTimeout(() => {
+    qIdx++;
+    if (qIdx < quizData.length) {
+      renderQuiz();
+    } else {
+      document.getElementById('quiz-fill').style.width = '100%';
+      document.getElementById('quiz-feedback').style.color = 'var(--accent)';
+      document.getElementById('quiz-feedback').textContent = '완료! さ행 마스터 🎉';
+      document.getElementById('quiz-count').textContent = '완료!';
+    }
+  }, 900);
+}
+</script>
+</body>
+</html>

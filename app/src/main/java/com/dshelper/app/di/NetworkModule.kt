@@ -3,8 +3,13 @@ package com.dshelper.app.di
 import android.util.Log
 import com.dshelper.app.BuildConfig
 import com.dshelper.app.data.api.AuthApi
+import com.dshelper.app.data.api.AuthCommunityApi
+import com.dshelper.app.data.api.InquiryApi
+import com.dshelper.app.data.api.NotificationApi
 import com.dshelper.app.data.api.PostApi
+import com.dshelper.app.data.api.PublicCommunityApi
 import com.dshelper.app.data.api.ReservationApi
+import com.dshelper.app.data.api.TokenAuthenticator
 import com.dshelper.app.data.api.UserApi
 import com.dshelper.app.data.local.TokenDataStore
 import dagger.Module
@@ -43,7 +48,8 @@ object NetworkModule {
     @Singleton
     @Named("auth")
     fun provideAuthOkHttpClient(
-        tokenDataStore: TokenDataStore
+        tokenDataStore: TokenDataStore,
+        tokenAuthenticator: TokenAuthenticator
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor { chain ->
@@ -57,6 +63,7 @@ object NetworkModule {
                     .build()
                 chain.proceed(request)
             }
+            .authenticator(tokenAuthenticator)
             .addInterceptor(HttpLoggingInterceptor().apply {
                 level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
                 else HttpLoggingInterceptor.Level.NONE
@@ -123,4 +130,37 @@ object NetworkModule {
     ): UserApi {
         return retrofit.create(UserApi::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun providePublicCommunityApi(
+        @Named("public") retrofit: Retrofit
+    ): PublicCommunityApi {
+        return retrofit.create(PublicCommunityApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthCommunityApi(
+        @Named("auth") retrofit: Retrofit
+    ): AuthCommunityApi {
+        return retrofit.create(AuthCommunityApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInquiryApi(
+        @Named("auth") retrofit: Retrofit
+    ): InquiryApi {
+        return retrofit.create(InquiryApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideNotificationApi(
+        @Named("auth") retrofit: Retrofit
+    ): NotificationApi {
+        return retrofit.create(NotificationApi::class.java)
+    }
+
 }
