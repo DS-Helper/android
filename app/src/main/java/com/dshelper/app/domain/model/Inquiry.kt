@@ -9,5 +9,5 @@ data class Inquiry(
     val createdAt: String,
     val replyCreatedAt: String?
 ) {
-    val isAnswered: Boolean get() = status != "답변대기"
+    val isAnswered: Boolean get() = status.replace(" ", "") != "답변대기"
 }

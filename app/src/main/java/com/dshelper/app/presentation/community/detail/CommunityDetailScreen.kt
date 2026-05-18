@@ -1,6 +1,7 @@
 package com.dshelper.app.presentation.community.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +67,8 @@ import com.dshelper.app.domain.model.Comment
 import com.dshelper.app.presentation.common.DsSnackbarHost
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.community.detail.CommunityDetailViewModel
+import com.dshelper.app.presentation.theme.Gray40
+import com.dshelper.app.presentation.theme.Gray50
 
 @Composable
 fun CommunityDetailScreen(
@@ -183,9 +186,15 @@ fun CommunityDetailScreen(
                                         error = painterResource(android.R.drawable.ic_menu_report_image)
                                     )
                                     Text(
-                                        text = "${post.writerName} · ${formatCommunityDate(post.createdAt)}",
+                                        text = post.writerName,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            color = Color.Black
+                                        )
+                                    )
+                                    Text(
+                                        text = "· ${formatCommunityDate(post.createdAt)}",
                                         style = MaterialTheme.typography.bodySmall.copy(
-                                            color = Color(0xFFAAAAAA)
+                                            color = Gray50
                                         )
                                     )
                                 }
@@ -352,7 +361,8 @@ fun CommunityDetailScreen(
                     items(uiState.comments) { comment ->
                         CommentItem(
                             comment = comment,
-                            isMyComment = comment.userId == uiState.currentUserId,
+                            isMyComment = uiState.currentUserId.isNotEmpty() &&
+                                comment.userId == uiState.currentUserId,
                             onReplyClick = {
                                 viewModel.onEvent(CommunityDetailEvent.OnReplyClick(comment.commentId))
                             },
@@ -363,9 +373,6 @@ fun CommunityDetailScreen(
                                 viewModel.onEvent(CommunityDetailEvent.OnDeleteComment(comment.commentId))
                             }
                         )
-                        if (!comment.isReply) {
-                            HorizontalDivider(color = Color(0xFFF2F2F2))
-                        }
                     }
                 }
             }
@@ -424,12 +431,14 @@ private fun PostMoreMenu(
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            containerColor = Color.White
         ) {
             if (isMyPost) {
                 DropdownMenuItem(
                     text = { Text("수정", style = MaterialTheme.typography.bodyMedium) },
-                    onClick = { expanded = false; onEditClick() }
+                    onClick = { expanded = false; onEditClick() },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                 )
                 DropdownMenuItem(
                     text = {
@@ -438,7 +447,8 @@ private fun PostMoreMenu(
                             style = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFF3B30))
                         )
                     },
-                    onClick = { expanded = false; onDeleteClick() }
+                    onClick = { expanded = false; onDeleteClick() },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                 )
             } else {
                 DropdownMenuItem(
@@ -448,7 +458,8 @@ private fun PostMoreMenu(
                             style = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFF3B30))
                         )
                     },
-                    onClick = { expanded = false; onReportClick() }
+                    onClick = { expanded = false; onReportClick() },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
         }
@@ -498,7 +509,7 @@ private fun CommentItem(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(if (comment.isReply) 30.dp else 36.dp)
+                            .size(if (comment.isReply) 28.dp else 34.dp)
                             .clip(CircleShape)
                             .background(Color(0xFFE0E0E0)),
                         contentAlignment = Alignment.Center
@@ -506,15 +517,20 @@ private fun CommentItem(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            modifier = Modifier.size(if (comment.isReply) 18.dp else 22.dp),
+                            modifier = Modifier.size(if (comment.isReply) 16.dp else 20.dp),
                             tint = Color(0xFFAAAAAA)
                         )
                     }
                     Text(
-                        text = "${comment.writerName} · ${formatCommentDate(comment.createdAt)}",
+                        text = comment.writerName,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            color = Color.Black
+                        )
+                    )
+                    Text(
+                        text = "· ${formatCommentDate(comment.createdAt)}",
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp
+                            color = Color(0xFFAAAAAA)
                         )
                     )
                 }
@@ -530,14 +546,16 @@ private fun CommentItem(
                         )
                         DropdownMenu(
                             expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
+                            onDismissRequest = { menuExpanded = false },
+                            containerColor = Color.White
                         ) {
                             DropdownMenuItem(
                                 text = { Text("수정", style = MaterialTheme.typography.bodyMedium) },
                                 onClick = {
                                     menuExpanded = false
                                     onEditClick()
-                                }
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                             )
                             DropdownMenuItem(
                                 text = {
@@ -551,21 +569,20 @@ private fun CommentItem(
                                 onClick = {
                                     menuExpanded = false
                                     onDeleteClick()
-                                }
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                             )
                         }
                     }
                 }
             }
             Spacer(modifier = Modifier.height(6.dp))
-            // 댓글 내용
             Text(
                 text = comment.content,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp)
             )
-            // 답글 쓰기 (댓글만)
             if (!comment.isReply) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = "답글 쓰기",
                     style = MaterialTheme.typography.bodySmall.copy(
@@ -642,6 +659,7 @@ private fun CommentInputBar(
             .fillMaxWidth()
             .background(Color.White)
     ) {
+        HorizontalDivider(color = Color(0xFFF2F2F2))
         if (replyToCommentId != null) {
             Row(
                 modifier = Modifier
@@ -666,52 +684,78 @@ private fun CommentInputBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            BasicTextField(
-                value = text,
-                onValueChange = onTextChange,
-                enabled = !isSubmitting,
+            Row(
                 modifier = Modifier
                     .weight(1f)
-                    .focusRequester(focusRequester)
-                    .background(Color(0xFFF2F2F2), RoundedCornerShape(20.dp))
+                    .border(1.dp, Gray40, RoundedCornerShape(14.dp))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium,
-                decorationBox = { innerTextField ->
-                    if (text.isEmpty()) {
-                        Text(
-                            text = if (replyToCommentId != null) "답글을 입력하세요." else "댓글을 입력하세요.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFAAAAAA)
-                        )
-                    }
-                    innerTextField()
-                }
-            )
-            if (isSubmitting) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Send,
-                    contentDescription = "전송",
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BasicTextField(
+                    value = text,
+                    onValueChange = onTextChange,
+                    enabled = !isSubmitting,
                     modifier = Modifier
-                        .size(24.dp)
-                        .clickable(enabled = text.isNotBlank()) { onSend() },
-                    tint = if (text.isNotBlank()) Color(0xFF00C853) else Color(0xFFCCCCCC)
+                        .weight(1f)
+                        .focusRequester(focusRequester),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    decorationBox = { innerTextField ->
+                        if (text.isEmpty()) {
+                            Text(
+                                text = if (replyToCommentId != null) "답글을 입력하세요." else "댓글을 입력하세요.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Gray40
+                            )
+                        }
+                        innerTextField()
+                    }
                 )
+                if (isSubmitting) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Send,
+                        contentDescription = "전송",
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable(enabled = text.isNotBlank()) { onSend() },
+                        tint = if (text.isNotBlank()) Color(0xFF00C853) else Color(0xFFCCCCCC)
+                    )
+                }
             }
         }
     }
 }
 
+private fun formatRelativeTime(date: java.util.Date): String {
+    val now = java.util.Date()
+    val diffMs = now.time - date.time
+    val diffMinutes = diffMs / (1000 * 60)
+    val diffHours = diffMs / (1000 * 60 * 60)
+    val cal1 = java.util.Calendar.getInstance().apply { time = now }
+    val cal2 = java.util.Calendar.getInstance().apply { time = date }
+    val isToday = cal1.get(java.util.Calendar.YEAR) == cal2.get(java.util.Calendar.YEAR) &&
+            cal1.get(java.util.Calendar.DAY_OF_YEAR) == cal2.get(java.util.Calendar.DAY_OF_YEAR)
+    return if (isToday) {
+        when {
+            diffMinutes < 1 -> "방금"
+            diffHours < 1 -> "${diffMinutes}분 전"
+            else -> "${diffHours}시간 전"
+        }
+    } else {
+        java.text.SimpleDateFormat("M월 d일", java.util.Locale.KOREA).format(date)
+    }
+}
+
 private fun formatCommunityDate(dateStr: String): String {
     return try {
-        val inputFormat = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.KOREA)
-        val date = inputFormat.parse(dateStr) ?: return dateStr
-        java.text.SimpleDateFormat("M월 d일 H:mm", java.util.Locale.KOREA).format(date)
+        val date = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.KOREA)
+            .parse(dateStr) ?: return dateStr
+        formatRelativeTime(date)
     } catch (e: Exception) {
         dateStr
     }
@@ -719,9 +763,9 @@ private fun formatCommunityDate(dateStr: String): String {
 
 private fun formatCommentDate(dateStr: String): String {
     return try {
-        val inputFormat = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.KOREA)
-        val date = inputFormat.parse(dateStr) ?: return dateStr
-        java.text.SimpleDateFormat("M월 d일 H:mm", java.util.Locale.KOREA).format(date)
+        val date = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.KOREA)
+            .parse(dateStr) ?: return dateStr
+        formatRelativeTime(date)
     } catch (e: Exception) {
         dateStr
     }

@@ -70,7 +70,6 @@ fun PostScreen(
         listState.scrollToItem(0)
     }
 
-    // 맨 아래 도달 감지
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
             .distinctUntilChanged()

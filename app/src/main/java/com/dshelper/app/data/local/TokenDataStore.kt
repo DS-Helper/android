@@ -1,7 +1,6 @@
 package com.dshelper.app.data.local
 
 import android.content.Context
-import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -23,7 +22,6 @@ class TokenDataStore @Inject constructor(
     }
 
     suspend fun saveTokens(accessToken: String, refreshToken: String) {
-        Log.d("TOKEN", "accessToken: $accessToken")
         context.dataStore.edit { prefs ->
             prefs[ACCESS_TOKEN] = accessToken
             prefs[REFRESH_TOKEN] = refreshToken

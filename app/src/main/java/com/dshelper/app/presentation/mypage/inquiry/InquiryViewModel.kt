@@ -95,8 +95,8 @@ class InquiryViewModel @Inject constructor(
     fun submit() {
         val state = _uiState.value
         if (!state.isSubmittable) return
+        _uiState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true) }
             createInquiryUseCase(state.selectedType, state.content, state.imageUri)
                 .onSuccess {
                     _uiState.update { InquiryRegisterUiState() }
@@ -104,9 +104,9 @@ class InquiryViewModel @Inject constructor(
                     loadInquiries()
                 }
                 .onFailure { error ->
+                    _uiState.update { it.copy(isSubmitting = false) }
                     _effect.emit(InquiryEffect.ShowError(error.message ?: "문의 등록에 실패했습니다."))
                 }
-            _uiState.update { it.copy(isSubmitting = false) }
         }
     }
 }

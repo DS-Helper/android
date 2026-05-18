@@ -2,7 +2,6 @@ package com.dshelper.app.data.repository
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import com.dshelper.app.data.api.UserApi
 import com.dshelper.app.data.api.dto.UpdateUserInfoRequest
 import com.dshelper.app.data.api.dto.UserInfoDto
@@ -18,8 +17,6 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
-
-private const val TAG = "UserRepository"
 
 @Singleton
 class UserRepositoryImpl @Inject constructor(
@@ -39,22 +36,17 @@ class UserRepositoryImpl @Inject constructor(
         return runCatching {
             userApi.deleteAccount()
             _userInfoCache.value = null
-        }.onFailure { Log.e(TAG, "DELETE /user 실패: ${it.message}", it) }
+        }
     }
+
+    override suspend fun getMyUserId(): Result<String> =
+        runCatching { userApi.getMyIdentifier().userId }
 
     override suspend fun getMyInfo(): Result<UserInfo> {
         return runCatching {
             val response = userApi.getMyInfo()
-            Log.d(TAG, "========== GET /user/my-info 응답 ==========")
-            Log.d(TAG, "name           : ${response.name}")
-            Log.d(TAG, "email          : ${response.email}")
-            Log.d(TAG, "birthyear      : ${response.birthyear}")
-            Log.d(TAG, "gender         : ${response.gender}")
-            Log.d(TAG, "phoneNumber    : ${response.phoneNumber}")
-            Log.d(TAG, "profileImageUrl: ${response.profileImageUrl}")
-            Log.d(TAG, "============================================")
             response.toDomain().also { _userInfoCache.value = it }
-        }.onFailure { Log.e(TAG, "GET /user/my-info 실패: ${it.message}", it) }
+        }
     }
 
     override suspend fun updateUserInfo(
@@ -99,17 +91,10 @@ class UserRepositoryImpl @Inject constructor(
                 MultipartBody.Part.createFormData("profileImage", "profile.jpg", imageRequestBody)
             }
 
-            Log.d(TAG, "========== PATCH /user/my-info (프로필 이미지 업로드) ==========")
-            Log.d(TAG, "mimeType : $mimeType")
-            Log.d(TAG, "imageSize: ${imagePart?.body?.contentLength()} bytes")
-
-            val response = userApi.updateUserInfo(requestBody, imagePart)
-
-            Log.d(TAG, "profileImageUrl: ${response.profileImageUrl}")
-            Log.d(TAG, "================================================================")
-
-            response.toDomain().also { _userInfoCache.value = it }
-        }.onFailure { Log.e(TAG, "프로필 이미지 업로드 실패: ${it.message}", it) }
+            userApi.updateUserInfo(requestBody, imagePart)
+                .toDomain()
+                .also { _userInfoCache.value = it }
+        }
     }
 }
 

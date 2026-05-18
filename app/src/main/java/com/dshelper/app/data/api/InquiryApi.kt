@@ -2,6 +2,7 @@ package com.dshelper.app.data.api
 
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -56,7 +57,7 @@ interface InquiryApi {
     suspend fun createInquiry(
         @Part("dto") dto: RequestBody,
         @Part images: List<MultipartBody.Part>
-    ): InquiryResponse
+    ): Response<Unit>
 
     @GET("inquires/{inquiryId}")
     suspend fun getInquiryDetail(

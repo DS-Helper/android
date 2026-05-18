@@ -9,9 +9,17 @@ import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.Part
 
+data class MyIdentifierResponse(
+    val userId: String,
+    val userRole: String
+)
+
 interface UserApi {
     @GET("user/my-info")
     suspend fun getMyInfo(): UserInfoDto
+
+    @GET("user/my-identifier")
+    suspend fun getMyIdentifier(): MyIdentifierResponse
 
     @Multipart
     @PATCH("user/my-info")

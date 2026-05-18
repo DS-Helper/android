@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 interface UserRepository {
     fun observeUserInfo(): StateFlow<UserInfo?>
     suspend fun getMyInfo(): Result<UserInfo>
+    suspend fun getMyUserId(): Result<String>
     suspend fun updateUserInfo(
         name: String,
         email: String,

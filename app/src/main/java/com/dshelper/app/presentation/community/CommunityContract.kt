@@ -17,7 +17,7 @@ data class CommunityUiState(
     val posts: List<CommunityPost> = emptyList(),
     val searchQuery: String = "",
     val selectedCategory: CommunityCategory = CommunityCategory.ALL,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = true
 )
 
 sealed interface CommunityEvent {

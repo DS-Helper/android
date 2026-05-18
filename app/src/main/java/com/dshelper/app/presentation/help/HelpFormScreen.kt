@@ -2,7 +2,6 @@ package com.dshelper.app.presentation.help
 
 import android.app.Activity
 import android.content.Intent
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -190,7 +189,6 @@ fun HelpFormScreen(
                 placeholder = "주소 입력",
                 readOnly = true,
                 onClick = {
-                    Log.d("AddressSearchActivity", "onClick called")
                     addressSearchLauncher.launch(
                         Intent(context, AddressSearchActivity::class.java)
                     )

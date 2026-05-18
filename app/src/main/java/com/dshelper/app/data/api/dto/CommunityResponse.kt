@@ -67,6 +67,7 @@ data class CommentItemDto(
     val content: String?,
     val userName: String?,
     val writerName: String?,
+    val writerId: String?,
     val userId: String?,
     val userProfileImageUrl: String?,
     val writerProfileImageUrl: String?,

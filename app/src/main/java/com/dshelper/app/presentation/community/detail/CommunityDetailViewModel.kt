@@ -1,6 +1,5 @@
 package com.dshelper.app.presentation.community.detail
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,8 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-private const val TAG = "CommunityDetailVM"
 
 @HiltViewModel
 class CommunityDetailViewModel @Inject constructor(
@@ -55,10 +52,12 @@ class CommunityDetailViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            val userIdDeferred = async { userRepository.getMyUserId() }
+            val cachedUser = userRepository.observeUserInfo().value
+            val userId = userIdDeferred.await().getOrElse { "" }
+            val userName = cachedUser?.name ?: ""
+            _uiState.update { it.copy(currentUserId = userId, currentUserName = userName) }
             _uiState.update { it.copy(isLoading = true) }
-            userRepository.observeUserInfo().value?.let { user ->
-                _uiState.update { it.copy(currentUserId = user.id, currentUserName = user.name) }
-            }
             val boardDetailDeferred = async { loadBoardDetail() }
             val commentsDeferred = async { loadComments() }
             boardDetailDeferred.await()
@@ -137,7 +136,6 @@ class CommunityDetailViewModel @Inject constructor(
                     detailDeferred.await()
                 }
                 .onFailure { error ->
-                    Log.e(TAG, "댓글 삭제 실패: ${error.message}", error)
                     _sideEffect.emit(CommunityDetailSideEffect.ShowSnackbar(error.message ?: "댓글 삭제에 실패했습니다."))
                 }
         }
@@ -152,7 +150,6 @@ class CommunityDetailViewModel @Inject constructor(
                     loadComments()
                 }
                 .onFailure { error ->
-                    Log.e(TAG, "댓글 수정 실패: ${error.message}", error)
                     _sideEffect.emit(CommunityDetailSideEffect.ShowSnackbar(error.message ?: "댓글 수정에 실패했습니다."))
                 }
         }
@@ -168,15 +165,13 @@ class CommunityDetailViewModel @Inject constructor(
                                 state.copy(post = state.post?.copy(likeCount = count, isLiked = isLiked))
                             }
                         }
-                        .onFailure { error ->
-                            Log.e(TAG, "좋아요 수 조회 실패: ${error.message}", error)
+                        .onFailure { _ ->
                             _uiState.update { state ->
                                 state.copy(post = state.post?.copy(isLiked = isLiked))
                             }
                         }
                 }
                 .onFailure { error ->
-                    Log.e(TAG, "좋아요 토글 실패: ${error.message}", error)
                     if (error is retrofit2.HttpException && error.code() == 401) {
                         _sideEffect.emit(CommunityDetailSideEffect.NavigateToLogin)
                     } else {
@@ -196,15 +191,13 @@ class CommunityDetailViewModel @Inject constructor(
                                 state.copy(post = state.post?.copy(isScrapped = isScrapped))
                             }
                         }
-                        .onFailure { error ->
-                            Log.e(TAG, "스크랩 수 조회 실패: ${error.message}", error)
+                        .onFailure { _ ->
                             _uiState.update { state ->
                                 state.copy(post = state.post?.copy(isScrapped = isScrapped))
                             }
                         }
                 }
                 .onFailure { error ->
-                    Log.e(TAG, "스크랩 토글 실패: ${error.message}", error)
                     if (error is retrofit2.HttpException && error.code() == 401) {
                         _sideEffect.emit(CommunityDetailSideEffect.NavigateToLogin)
                     } else {
@@ -229,7 +222,6 @@ class CommunityDetailViewModel @Inject constructor(
                     detailDeferred.await()
                 }
                 .onFailure { error ->
-                    Log.e(TAG, "댓글 작성 실패: ${error.message}", error)
                     _sideEffect.emit(CommunityDetailSideEffect.ShowSnackbar(error.message ?: "댓글 작성에 실패했습니다."))
                 }
             _uiState.update { it.copy(isSubmittingComment = false) }
@@ -239,26 +231,20 @@ class CommunityDetailViewModel @Inject constructor(
     private suspend fun loadComments() {
         getCommentsUseCase(boardId = boardId)
             .onSuccess { parentComments ->
-                Log.d(TAG, "부모 댓글 수: ${parentComments.size}")
                 val allComments = mutableListOf<com.dshelper.app.domain.model.Comment>()
                 parentComments.forEach { parent ->
                     allComments.add(parent)
                     getChildCommentsUseCase(parentId = parent.commentId)
                         .onSuccess { children ->
-                            Log.d(TAG, "대댓글 수 [${parent.commentId}]: ${children.size}")
                             allComments.addAll(children.map { child ->
                                 if (child.parentId == null) child.copy(parentId = parent.commentId) else child
                             })
                         }
-                        .onFailure { error ->
-                            Log.e(TAG, "대댓글 조회 실패 [${parent.commentId}]: ${error.message}", error)
-                        }
+                        .onFailure { }
                 }
                 _uiState.update { it.copy(comments = allComments) }
             }
-            .onFailure { error ->
-                Log.e(TAG, "댓글 조회 실패: ${error.message}", error)
-            }
+            .onFailure { }
     }
 
     private suspend fun loadBoardDetail() {

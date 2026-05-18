@@ -36,22 +36,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toBitmap
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
-import kotlinx.coroutines.launch
-import java.io.File
 import com.dshelper.app.R
 import com.dshelper.app.presentation.common.DsSnackbarHost
 import com.dshelper.app.presentation.common.DsTopBar
@@ -60,8 +57,10 @@ import com.dshelper.app.presentation.theme.BgBrandSoft
 import com.dshelper.app.presentation.theme.Gray80
 import com.dshelper.app.presentation.theme.TextBrand
 import com.dshelper.app.presentation.theme.White
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun PostDetailScreen(
@@ -112,7 +111,6 @@ fun PostDetailScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // 제목 + 날짜 (가운데 정렬)
                     item {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -146,12 +144,11 @@ fun PostDetailScreen(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp)),
                                 contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.ic_image_error),  // 실패 이미지 ✅
+                                error = painterResource(R.drawable.ic_image_error)
                             )
                         }
                     }
 
-                    // 본문
                     item {
                         Text(
                             text = post.content,
@@ -160,15 +157,13 @@ fun PostDetailScreen(
                             )
                         )
                         Spacer(modifier = Modifier.height(32.dp))
-                        uiState.postDetail?.let { post ->
-                            ShareButton(
-                                onClick = {
-                                    scope.launch {
-                                        sharePost(context, post.title, post.content, post.imageUrls.firstOrNull())
-                                    }
+                        ShareButton(
+                            onClick = {
+                                scope.launch {
+                                    sharePost(context, post.title, post.content, post.imageUrls.firstOrNull())
                                 }
-                            )
-                        }
+                            }
+                        )
                     }
                 }
             }
@@ -176,27 +171,23 @@ fun PostDetailScreen(
     }
 }
 
-// 날짜 + 요일 포맷 함수
 private fun formatDate(dateStr: String): String {
     return try {
         val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.KOREA)
         val date = inputFormat.parse(dateStr) ?: return dateStr
-        val outputFormat = SimpleDateFormat("yyyy.MM.dd (E)", Locale.KOREA)
-        outputFormat.format(date)
+        SimpleDateFormat("yyyy.MM.dd (E)", Locale.KOREA).format(date)
     } catch (e: Exception) {
         dateStr
     }
 }
 
 @Composable
-private fun ShareButton(
-    onClick: () -> Unit
-) {
+private fun ShareButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(BgBrandSoft)  // 연한 초록 배경 ✅
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .background(BgBrandSoft)
+            .padding(horizontal = 12.dp, vertical = 14.dp)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -207,21 +198,18 @@ private fun ShareButton(
             Icon(
                 imageVector = Icons.Default.Share,
                 contentDescription = "공유하기",
-                tint = BgBrand,  // 초록 아이콘 ✅
+                tint = BgBrand,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "공유하기",
-                style = MaterialTheme.typography.labelMedium.copy(
-                    color = TextBrand
-                )
+                style = MaterialTheme.typography.labelMedium.copy(color = TextBrand)
             )
         }
     }
 }
 
-// 공유 Intent 실행 (이미지 포함)
 private suspend fun sharePost(context: Context, title: String, content: String, imageUrl: String?) {
     val text = "$title\n\n$content\n\n- DSHelper 앱에서 공유됨"
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dshelper.app.domain.usecase.community.GetBoardsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -26,6 +27,7 @@ class CommunityViewModel @Inject constructor(
     val sideEffect = _sideEffect.asSharedFlow()
 
     private val searchQueryFlow = MutableStateFlow("")
+    private var loadJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -36,6 +38,7 @@ class CommunityViewModel @Inject constructor(
                     loadBoards()
                 }
         }
+        loadBoards()
     }
 
     fun onEvent(event: CommunityEvent) {
@@ -58,7 +61,8 @@ class CommunityViewModel @Inject constructor(
     }
 
     private fun loadBoards() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val state = _uiState.value
             getBoardsUseCase(

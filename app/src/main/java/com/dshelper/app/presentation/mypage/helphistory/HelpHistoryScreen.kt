@@ -36,10 +36,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.theme.TextPrimary
+import com.dshelper.app.presentation.theme.TextSecondary
 import com.dshelper.app.presentation.theme.TextTertiary
 
 @Composable
@@ -164,9 +166,18 @@ private fun HelpHistoryItemCard(
             Text(
                 text = item.date,
                 style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             )
+            if (item.dayOfWeek.isNotEmpty()) {
+                Text(
+                    text = item.dayOfWeek,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = TextSecondary
+                    )
+                )
+            }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
@@ -175,7 +186,7 @@ private fun HelpHistoryItemCard(
             ) {
                 Text(
                     text = item.type.label,
-                    style = MaterialTheme.typography.bodySmall.copy(
+                    style = MaterialTheme.typography.labelSmall.copy(
                         color = item.type.badgeTextColor,
                         fontWeight = FontWeight.Medium
                     )
@@ -226,7 +237,7 @@ private fun HelpHistoryItemCard(
             ) {
                 Text(
                     text = "상세 보기",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.labelSmall
                 )
             }
             if (item.type == HelpHistoryType.SCHEDULED) {
@@ -241,7 +252,7 @@ private fun HelpHistoryItemCard(
                 ) {
                     Text(
                         text = "예약 취소",
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
             }

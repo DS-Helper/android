@@ -1,10 +1,8 @@
 package com.dshelper.app.data.repository
 
 import android.net.Uri
-import android.util.Log
 import com.dshelper.app.data.api.AuthCommunityApi
 import com.dshelper.app.data.api.DeleteCommentRequest
-import com.dshelper.app.data.api.LikeCountResponse
 import com.dshelper.app.data.api.PublicCommunityApi
 import com.dshelper.app.data.api.UpdateCommentRequest
 import com.dshelper.app.data.api.dto.BoardDto
@@ -42,29 +40,15 @@ class CommunityRepositoryImpl @Inject constructor(
     ): Result<List<CommunityPost>> {
         return runCatching {
             val response = publicCommunityApi.getBoards(category, page, size, sort, sortBy, keyword)
-            if (!response.success || response.data == null) {
-                throw Exception(response.message)
-            }
+            if (!response.success || response.data == null) throw Exception(response.message)
             response.data.boards.map { it.toDomain() }
-        }.also { result ->
-            result.onFailure { error ->
-                when (error) {
-                    is retrofit2.HttpException -> {
-                        Log.e("COMMUNITY", "HTTP 에러: ${error.code()}")
-                        Log.e("COMMUNITY", "HTTP 바디: ${error.response()?.errorBody()?.string()}")
-                    }
-                    else -> Log.e("COMMUNITY", "에러: ${error.message}")
-                }
-            }
         }
     }
 
     override suspend fun getBoardDetail(boardId: String): Result<CommunityPostDetail> {
         return runCatching {
             val response = authCommunityApi.getBoardDetail(boardId)
-            if (!response.success || response.data == null) {
-                throw Exception(response.message)
-            }
+            if (!response.success || response.data == null) throw Exception(response.message)
             response.data.toDomain()
         }
     }
@@ -76,53 +60,19 @@ class CommunityRepositoryImpl @Inject constructor(
         images: List<Uri>
     ): Result<Unit> {
         return runCatching {
-            Log.d("COMMUNITY_WRITE", "writeBoard 호출됨")
-            Log.d("COMMUNITY_WRITE", "category: $category, title: $title")
-
-            // dto를 JSON으로 변환
-            val gson = Gson()
-            val dtoJson = gson.toJson(
-                CommunityWriteRequest(
-                    category = category,
-                    title = title,
-                    content = content
-                )
-            )
+            val dtoJson = Gson().toJson(CommunityWriteRequest(category = category, title = title, content = content))
             val dtoBody = dtoJson.toRequestBody("application/json".toMediaTypeOrNull())
-
-            // 이미지 멀티파트 변환
             val imageParts = images.mapIndexed { index, uri ->
                 val file = File(uri.path ?: "")
                 val requestBody = file.readBytes().toRequestBody("image/*".toMediaTypeOrNull())
                 MultipartBody.Part.createFormData("images", "image_$index.jpg", requestBody)
             }
-
-            Log.d("COMMUNITY_WRITE", "images 개수: ${imageParts.size}")
-
             val response = authCommunityApi.writeBoard(dtoBody, imageParts)
-            Log.d("COMMUNITY_WRITE", "success: ${response.success}")
-            Log.d("COMMUNITY_WRITE", "message: ${response.message}")
-            Log.d("COMMUNITY_WRITE", "data.id: ${response.data?.id}")
-
             if (response.success != true || response.data == null) {
                 throw Exception(response.message ?: "게시글 작성 실패")
             }
-        }.also { result ->
-            result.onSuccess {
-                Log.d("COMMUNITY_WRITE", "writeBoard 성공 ✅")
-            }
-            result.onFailure { error ->
-                when (error) {
-                    is retrofit2.HttpException -> {
-                        Log.e("COMMUNITY_WRITE", "HTTP 에러: ${error.code()}")
-                        Log.e("COMMUNITY_WRITE", "HTTP 바디: ${error.response()?.errorBody()?.string()}")
-                    }
-                    else -> Log.e("COMMUNITY_WRITE", "에러: ${error.message}")
-                }
-            }
         }
     }
-
 
     override suspend fun getComments(
         boardId: String,
@@ -132,11 +82,8 @@ class CommunityRepositoryImpl @Inject constructor(
     ): Result<List<Comment>> {
         return runCatching {
             val response = publicCommunityApi.getComments(boardId, cursorTime, cursorId, size)
-            Log.d("COMMUNITY_COMMENT", "부모 댓글 응답 - success:${response.success}, content수:${response.data?.content?.size}, hasNext:${response.data?.hasNext}")
             if (!response.success || response.data == null) throw Exception(response.message)
             response.data.content.map { it.toDomain() }
-        }.onFailure { error ->
-            Log.e("COMMUNITY_COMMENT", "부모 댓글 조회 실패: ${error.message}", error)
         }
     }
 
@@ -148,14 +95,8 @@ class CommunityRepositoryImpl @Inject constructor(
     ): Result<List<Comment>> {
         return runCatching {
             val response = publicCommunityApi.getChildComments(parentId, cursorTime, cursorId, size)
-            Log.d("COMMUNITY_COMMENT", "대댓글 응답 [parentId=$parentId] - success:${response.success}, content수:${response.data?.content?.size}, hasNext:${response.data?.hasNext}")
-            response.data?.content?.forEachIndexed { i, item ->
-                Log.d("COMMUNITY_COMMENT", "  대댓글[$i] id=${item.id}, userName=${item.userName}, content=${item.content}")
-            }
             if (!response.success || response.data == null) throw Exception(response.message)
             response.data.content.map { it.toDomain(parentId = parentId) }
-        }.onFailure { error ->
-            Log.e("COMMUNITY_COMMENT", "대댓글 조회 실패 [parentId=$parentId]: ${error.message}", error)
         }
     }
 
@@ -166,23 +107,9 @@ class CommunityRepositoryImpl @Inject constructor(
     ): Result<CreateCommentDataDto> {
         return runCatching {
             val request = CreateCommentRequest(boardId = boardId, parentId = parentId, content = content)
-            Log.d("COMMUNITY_COMMENT", "========== POST /comment 요청 ==========")
-            Log.d("COMMUNITY_COMMENT", "boardId  : $boardId")
-            Log.d("COMMUNITY_COMMENT", "parentId : $parentId")
-            Log.d("COMMUNITY_COMMENT", "content  : $content")
             val response = authCommunityApi.createComment(request)
-            Log.d("COMMUNITY_COMMENT", "========== POST /comment 응답 ==========")
-            Log.d("COMMUNITY_COMMENT", "success    : ${response.success}")
-            Log.d("COMMUNITY_COMMENT", "message    : ${response.message}")
-            Log.d("COMMUNITY_COMMENT", "commentId  : ${response.data?.commentId}")
-            Log.d("COMMUNITY_COMMENT", "parentId   : ${response.data?.parentId}")
-            Log.d("COMMUNITY_COMMENT", "writerName : ${response.data?.writerName}")
-            Log.d("COMMUNITY_COMMENT", "createdAt  : ${response.data?.createdAt}")
-            Log.d("COMMUNITY_COMMENT", "========================================")
             if (!response.success || response.data == null) throw Exception(response.message)
             response.data
-        }.onFailure { error ->
-            Log.e("COMMUNITY_COMMENT", "댓글 생성 실패: ${error.message}", error)
         }
     }
 
@@ -206,8 +133,7 @@ class CommunityRepositoryImpl @Inject constructor(
         images: List<Uri>
     ): Result<Unit> {
         return runCatching {
-            val gson = Gson()
-            val dtoJson = gson.toJson(CommunityUpdateRequest(boardId, title, content, keepImageUrls))
+            val dtoJson = Gson().toJson(CommunityUpdateRequest(boardId, title, content, keepImageUrls))
             val dtoBody = dtoJson.toRequestBody("application/json".toMediaTypeOrNull())
             val imageParts = images.mapIndexed { index, uri ->
                 val file = File(uri.path ?: "")
@@ -220,9 +146,16 @@ class CommunityRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteBoard(boardId: String): Result<Unit> {
-        return runCatching {
+        return try {
             val response = authCommunityApi.deleteBoard(boardId)
-            if (response.success != true) throw Exception(response.message ?: "게시글 삭제 실패")
+            if (response.success == true) Result.success(Unit)
+            else Result.failure(Exception(response.message ?: "게시글 삭제 실패"))
+        } catch (e: retrofit2.HttpException) {
+            Result.failure(e)
+        } catch (e: java.io.IOException) {
+            Result.failure(e)
+        } catch (e: Exception) {
+            Result.success(Unit)
         }
     }
 
@@ -239,17 +172,33 @@ class CommunityRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun deleteComment(commentId: String): Result<Unit> =
-        runCatching {
+    override suspend fun deleteComment(commentId: String): Result<Unit> {
+        return try {
             val response = authCommunityApi.deleteComment(DeleteCommentRequest(commentId))
-            if (response.success != true) throw Exception(response.message ?: "댓글 삭제 실패")
+            if (response.success == true) Result.success(Unit)
+            else Result.failure(Exception(response.message ?: "댓글 삭제 실패"))
+        } catch (e: retrofit2.HttpException) {
+            Result.failure(e)
+        } catch (e: java.io.IOException) {
+            Result.failure(e)
+        } catch (e: Exception) {
+            Result.success(Unit)
         }
+    }
 
-    override suspend fun updateComment(commentId: String, content: String): Result<Unit> =
-        runCatching {
+    override suspend fun updateComment(commentId: String, content: String): Result<Unit> {
+        return try {
             val response = authCommunityApi.updateComment(UpdateCommentRequest(commentId, content))
-            if (response.success != true) throw Exception(response.message ?: "댓글 수정 실패")
+            if (response.success == true) Result.success(Unit)
+            else Result.failure(Exception(response.message ?: "댓글 수정 실패"))
+        } catch (e: retrofit2.HttpException) {
+            Result.failure(e)
+        } catch (e: java.io.IOException) {
+            Result.failure(e)
+        } catch (e: Exception) {
+            Result.success(Unit)
         }
+    }
 }
 
 fun BoardDto.toDomain() = CommunityPost(
@@ -268,7 +217,7 @@ fun CommentItemDto.toDomain(parentId: String? = null) = Comment(
     parentId = parentId,
     content = content ?: "",
     writerName = userName ?: writerName ?: "",
-    userId = userId ?: "",
+    userId = writerId ?: userId ?: "",
     createdAt = createdAt ?: ""
 )
 

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -54,10 +55,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.theme.Gray60
 
 private val borderColor = Color(0xFFDDDDDD)
 private val borderShape = RoundedCornerShape(10.dp)
@@ -109,7 +112,7 @@ fun CommunityWriteScreen(
                 )
                 Text(
                     text = if (uiState.isEditMode) "게시글 수정" else "게시글 작성",
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.SemiBold
                     )
                 )
@@ -160,16 +163,18 @@ fun CommunityWriteScreen(
                         onValueChange = { viewModel.onEvent(CommunityWriteEvent.OnTitleChange(it)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                        textStyle = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 19.sp
                         ),
                         decorationBox = { innerTextField ->
                             if (uiState.title.isEmpty()) {
                                 Text(
                                     text = "제목을 입력하세요.",
-                                    style = MaterialTheme.typography.titleMedium.copy(
+                                    style = MaterialTheme.typography.titleSmall.copy(
                                         color = Color(0xFFAAAAAA),
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 19.sp
                                     )
                                 )
                             }
@@ -229,37 +234,41 @@ fun CommunityWriteScreen(
 
                 // 이미지 업로드 버튼
                 if (!uiState.isProcessingImages) {
-                    Row(
+                    Column(
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(12.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFF2F2F2))
-                            .clickable {
-                                if (uiState.selectedImages.size >= 2) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("이미지는 최대 2개까지 첨부할 수 있습니다")
-                                    }
-                                } else {
-                                    imagePicker.launch("image/*")
-                                }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Image,
-                            contentDescription = "이미지 업로드",
-                            modifier = Modifier.size(18.dp),
-                            tint = Color(0xFFAAAAAA)
-                        )
-                        Text(
-                            text = "이미지 업로드",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = Color(0xFFAAAAAA)
+                        HorizontalDivider(color = Color(0xFFF2F2F2))
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .clickable {
+                                    if (uiState.selectedImages.size >= 2) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar("이미지는 최대 2개까지 첨부할 수 있습니다")
+                                        }
+                                    } else {
+                                        imagePicker.launch("image/*")
+                                    }
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Image,
+                                contentDescription = "이미지 업로드",
+                                modifier = Modifier.size(18.dp),
+                                tint = Gray60
                             )
-                        )
+                            Text(
+                                text = "이미지 업로드",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = Gray60
+                                )
+                            )
+                        }
                     }
                 }
             }

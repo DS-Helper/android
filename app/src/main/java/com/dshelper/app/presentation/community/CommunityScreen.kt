@@ -89,7 +89,7 @@ fun CommunityScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is CommunityEffect.NavigateToDetail -> {
-                    onNavigateToDetail(effect.id)  // ✅ 클릭 시 이동
+                    onNavigateToDetail(effect.id)
                 }
                 is CommunityEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
             }
@@ -103,19 +103,16 @@ fun CommunityScreen(
         ) {
             DsTopBar(title = "소통")
 
-            // 검색바
             CommunitySearchBar(
                 query = uiState.searchQuery,
                 onQueryChange = { viewModel.onEvent(CommunityEvent.OnSearchQueryChange(it)) }
             )
 
-            // 카테고리
             CommunityCategorySection(
                 selectedCategory = uiState.selectedCategory,
                 onCategorySelect = { viewModel.onEvent(CommunityEvent.OnCategorySelect(it)) }
             )
 
-            // 게시글 목록
             if (uiState.isLoading && uiState.posts.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -130,9 +127,9 @@ fun CommunityScreen(
                 ) {
                     items(
                         items = uiState.posts,
-                        key = { post -> post.id }  // ✅ 람다 파라미터 명시
+                        key = { post -> post.id }
                     ) { post ->
-                        DsCommunityItem(  // ✅ 공통 컴포넌트 사용
+                        DsCommunityItem(
                             title = post.title,
                             content = post.content,
                             likeCount = post.likeCount,
@@ -145,6 +142,9 @@ fun CommunityScreen(
                 }
             }
 
+        }
+        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+            com.dshelper.app.presentation.common.DsSnackbarHost(hostState = snackbarHostState)
         }
         FloatingActionButton(
             onClick = onNavigateToWrite,
@@ -183,8 +183,7 @@ private fun CommunityCategorySection(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 6.dp),
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.End
     ) {
         Row(
@@ -325,7 +324,7 @@ private fun CommunitySearchBar(
                 decorationBox = { innerTextField ->
                     if (query.isEmpty()) {
                         Text(
-                            text = "게시글을 검색해보세요",
+                            text = "게시글의 제목을 입력해보세요",
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFFAAAAAA)
                         )

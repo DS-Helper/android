@@ -16,6 +16,7 @@ enum class HelpHistoryTab(val label: String, val statusParam: String) {
 data class HelpHistoryItem(
     val id: String,
     val date: String,
+    val dayOfWeek: String = "",
     val content: String,
     val startTime: String,
     val endTime: String,

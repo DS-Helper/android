@@ -21,22 +21,23 @@ class InquiryRepositoryImpl @Inject constructor(
 ) : InquiryRepository {
 
     override suspend fun createInquiry(type: String, content: String, imageUri: Uri?): Result<Unit> {
-        return runCatching {
-            val dto = mapOf("type" to type, "content" to content)
-            val dtoBody = Gson().toJson(dto).toRequestBody("application/json".toMediaTypeOrNull())
-
-            val imageParts = mutableListOf<MultipartBody.Part>()
-            imageUri?.let { uri ->
-                val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val bytes = stream.readBytes()
-                    val imageBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
-                    imageParts.add(MultipartBody.Part.createFormData("images", "inquiry_image.jpg", imageBody))
-                }
+        val dto = mapOf("type" to type, "content" to content)
+        val dtoBody = Gson().toJson(dto).toRequestBody("application/json".toMediaTypeOrNull())
+        val imageParts = mutableListOf<MultipartBody.Part>()
+        imageUri?.let { uri ->
+            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                val bytes = stream.readBytes()
+                val imageBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+                imageParts.add(MultipartBody.Part.createFormData("images", "inquiry_image.jpg", imageBody))
             }
-
+        }
+        return try {
             val response = inquiryApi.createInquiry(dtoBody, imageParts)
-            if (!response.success) throw Exception(response.message ?: "문의 등록 실패")
+            if (response.isSuccessful) Result.success(Unit)
+            else Result.failure(Exception("문의 등록 실패 (${response.code()})"))
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

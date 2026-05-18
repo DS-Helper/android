@@ -16,7 +16,8 @@ data class CommunityWriteUiState(
     val isSubmittable: Boolean
         get() = selectedCategory.isNotBlank() &&
                 title.isNotBlank() &&
-                content.isNotBlank()
+                (content.isNotBlank() || selectedImages.isNotEmpty()) &&
+                !isLoading
 }
 
 sealed interface CommunityWriteEvent {

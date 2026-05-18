@@ -152,6 +152,7 @@ class CommunityWriteViewModel @Inject constructor(
     }
 
     private fun submit() {
+        if (_uiState.value.isLoading) return
         val state = _uiState.value
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }

@@ -1,6 +1,5 @@
 package com.dshelper.app.presentation.mypage
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,13 +61,9 @@ fun MyPageScreen(
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
-            Log.d("MYPAGE", "effect 받음: $effect")
             when (effect) {
                 MyPageContract.UiEffect.NavigateToProfile -> onNavigateToProfile()
-                MyPageContract.UiEffect.NavigateToHelpHistory -> {
-                    Log.d("MYPAGE", "NavigateToHelpHistory: $effect")
-                    onNavigateToHelpHistory()
-                }
+                MyPageContract.UiEffect.NavigateToHelpHistory -> onNavigateToHelpHistory()
                 MyPageContract.UiEffect.NavigateToInquiry -> onNavigateToInquiry()
                 MyPageContract.UiEffect.Logout -> onLogoutClick()
                 MyPageContract.UiEffect.NavigateToScrap -> onNavigateToScrap()

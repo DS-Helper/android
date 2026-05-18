@@ -91,6 +91,16 @@ fun DsHelperNavHost() {
         }
     }
 
+    // 마이페이지에서 로그아웃 시 로그인 화면으로 이동 (뒤로가면 홈)
+    LaunchedEffect(isLoggedIn, currentRoute) {
+        if (!isLoggedIn && currentRoute == Screen.MyPage.route) {
+            loginFromMyPage = true
+            navController.navigate(Screen.Login.route) {
+                popUpTo(Screen.MyPage.route) { inclusive = true }
+            }
+        }
+    }
+
     // 화면 전환 시 Analytics 자동 로깅
     DisposableEffect(navController) {
         val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
@@ -160,7 +170,9 @@ fun DsHelperNavHost() {
                                     Icon(
                                         painter = painterResource(item.drawableRes),
                                         contentDescription = item.label,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(
+                                            if (item.screen == Screen.Post) 24.dp else 20.dp
+                                        )
                                     )
                                 },
                                 label = {

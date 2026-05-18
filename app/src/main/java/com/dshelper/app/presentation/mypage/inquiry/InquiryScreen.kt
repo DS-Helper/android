@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -62,6 +64,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -70,6 +73,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.dshelper.app.presentation.common.DsTopBar
+import com.dshelper.app.presentation.theme.BgNeutralStrong
 
 private val inquiryTypes = listOf("도움 요청", "서비스 이용 불편", "서비스 개선 제안", "기타")
 
@@ -80,9 +84,11 @@ fun InquiryScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("문의 내역", "문의 등록")
+    val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
         containerColor = Color.White,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             DsTopBar(
                 title = "고객 문의",
@@ -126,9 +132,13 @@ fun InquiryScreen(
                 }
             }
 
+            LaunchedEffect(selectedTab) {
+                if (selectedTab == 0) viewModel.loadInquiries()
+            }
+
             when (selectedTab) {
                 0 -> InquiryHistoryTab(viewModel = viewModel)
-                1 -> InquiryRegisterTab(onSubmitSuccess = { selectedTab = 0 }, viewModel = viewModel)
+                1 -> InquiryRegisterTab(onSubmitSuccess = { selectedTab = 0 }, viewModel = viewModel, snackbarHostState = snackbarHostState)
             }
         }
     }
@@ -240,10 +250,10 @@ private fun InquiryHistoryItemRow(
     onViewReplyClick: () -> Unit
 ) {
     var expanded by remember(inquiry.inquiryId) { mutableStateOf(false) }
-    var isOverflowing by remember(inquiry.inquiryId) { mutableStateOf(false) }
+    var overflowCharCount by remember(inquiry.inquiryId) { mutableStateOf(-1) }
 
-    val statusBgColor = if (inquiry.isAnswered) Color(0xFF00C853) else Color(0xFFEEEEEE)
-    val statusTextColor = if (inquiry.isAnswered) Color.White else Color(0xFF888888)
+    val statusBgColor = if (inquiry.isAnswered) Color(0xFF00C853) else BgNeutralStrong
+    val statusTextColor = Color.White
 
     Column(
         modifier = Modifier
@@ -265,25 +275,15 @@ private fun InquiryHistoryItemRow(
                         .clip(RoundedCornerShape(4.dp))
                         .background(statusBgColor)
                         .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .then(if (inquiry.isAnswered) Modifier.clickable { onViewReplyClick() } else Modifier)
                 ) {
                     Text(
-                        text = if (inquiry.isAnswered) "답변 완료" else "답변 대기",
+                        text = if (inquiry.isAnswered) "답변 보기" else "답변 대기",
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = statusTextColor,
                             fontWeight = FontWeight.Medium,
                             fontSize = 12.sp
                         )
-                    )
-                }
-                if (inquiry.isAnswered) {
-                    Text(
-                        text = "답변 보기",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = Color(0xFF00C853),
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 12.sp
-                        ),
-                        modifier = Modifier.clickable { onViewReplyClick() }
                     )
                 }
             }
@@ -295,42 +295,85 @@ private fun InquiryHistoryItemRow(
             }
         }
 
-        // 문의 내용 (1줄 / 전체)
-        Text(
-            text = inquiry.content,
-            maxLines = if (expanded) Int.MAX_VALUE else 1,
-            overflow = if (expanded) TextOverflow.Clip else TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodySmall.copy(
-                color = Color(0xFF333333),
-                lineHeight = 20.sp
-            ),
-            onTextLayout = { result ->
-                if (!expanded) isOverflowing = result.hasVisualOverflow
-            }
+        // 문의 내용
+        val contentColor = Color(0xFF333333)
+        val contentStyle = MaterialTheme.typography.bodySmall.copy(
+            color = contentColor,
+            lineHeight = 20.sp
         )
-        if (!expanded && isOverflowing) {
+        if (expanded) {
+            val annotated = buildAnnotatedString {
+                withStyle(SpanStyle(color = contentColor)) {
+                    append(inquiry.content)
+                    append("  ")
+                }
+                withStyle(SpanStyle(color = contentColor, textDecoration = TextDecoration.Underline)) {
+                    append("접기")
+                }
+            }
+            ClickableText(
+                text = annotated,
+                style = contentStyle,
+                onClick = { offset ->
+                    if (offset >= inquiry.content.length + 2) expanded = false
+                }
+            )
+        } else if (overflowCharCount >= 0) {
+            val annotated = buildAnnotatedString {
+                withStyle(SpanStyle(color = contentColor)) {
+                    append(inquiry.content.take(overflowCharCount))
+                    append("...")
+                }
+                withStyle(SpanStyle(color = contentColor, textDecoration = TextDecoration.Underline)) {
+                    append("더보기")
+                }
+            }
             Text(
-                text = "더보기",
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = Color(0xFF00C853),
-                    fontWeight = FontWeight.Medium
-                ),
+                text = annotated,
+                style = contentStyle,
+                maxLines = 1,
                 modifier = Modifier.clickable { expanded = true }
             )
-        } else if (expanded) {
+        } else {
             Text(
-                text = "접기",
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = Color(0xFF00C853),
-                    fontWeight = FontWeight.Medium
-                ),
-                modifier = Modifier.clickable { expanded = false }
+                text = inquiry.content,
+                style = contentStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                onTextLayout = { result ->
+                    if (result.hasVisualOverflow) {
+                        val lineEnd = result.getLineEnd(0)
+                        overflowCharCount = (lineEnd - "...더보기".length).coerceAtLeast(0)
+                    }
+                }
             )
         }
 
+        if (inquiry.imageUrls.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                inquiry.imageUrls.forEach { url ->
+                    AsyncImage(
+                        model = url,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+            }
+        }
+
+        val createdAtParts = inquiry.createdAt.split("T", " ")
+        val datePart = createdAtParts.getOrNull(0) ?: inquiry.createdAt
+        val timePart = createdAtParts.getOrNull(1)?.take(5)
+        val createdAtText = if (timePart != null) "$datePart ($timePart)" else datePart
         Text(
-            text = inquiry.createdAt,
-            style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFFAAAAAA))
+            text = createdAtText,
+            style = MaterialTheme.typography.labelSmall.copy(
+                color = Color(0xFFAAAAAA),
+                fontWeight = FontWeight.Medium
+            )
         )
     }
 }
@@ -339,10 +382,10 @@ private fun InquiryHistoryItemRow(
 @Composable
 private fun InquiryRegisterTab(
     onSubmitSuccess: () -> Unit,
-    viewModel: InquiryViewModel
+    viewModel: InquiryViewModel,
+    snackbarHostState: SnackbarHostState
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     var typeDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -517,7 +560,7 @@ private fun InquiryRegisterTab(
                     )
                 } else {
                     Text(
-                        text = "문의 등록",
+                        text = "예약하기",
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = if (uiState.isSubmittable) Color.White else Color(0xFFAAAAAA)
