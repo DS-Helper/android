@@ -1,7 +1,12 @@
 package com.dshelper.app.presentation.auth.login
 
+import android.app.Activity
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import com.google.android.gms.auth.api.identity.Identity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -64,6 +69,25 @@ fun LoginScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    val authorizationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            try {
+                val authResult = Identity.getAuthorizationClient(context)
+                    .getAuthorizationResultFromIntent(result.data!!)
+                val accessToken = authResult.accessToken
+                if (accessToken != null) {
+                    viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.GOOGLE, accessToken))
+                } else {
+                    viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.GOOGLE, Exception("액세스 토큰 없음")))
+                }
+            } catch (e: Exception) {
+                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.GOOGLE, e))
+            }
+        }
+    }
+
     LaunchedEffect(isLoggedIn) {
         if (isLoggedIn) onLoginSuccess()
     }
@@ -106,6 +130,11 @@ fun LoginScreen(
                                 webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
                                 onSuccess = { token ->
                                     viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.GOOGLE, token))
+                                },
+                                onNeedsResolution = { intentSender ->
+                                    authorizationLauncher.launch(
+                                        IntentSenderRequest.Builder(intentSender).build()
+                                    )
                                 },
                                 onFailure = { error ->
                                     viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.GOOGLE, error))

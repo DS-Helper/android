@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -49,6 +50,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +89,7 @@ fun HelpFormScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
 
     val addressSearchLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -123,6 +128,7 @@ fun HelpFormScreen(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
+                .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -167,7 +173,8 @@ fun HelpFormScreen(
             HelpFormTextField(
                 label = "이름",
                 value = uiState.name,
-                onValueChange = { viewModel.onEvent(HelpFormEvent.OnNameChange(it)) }
+                onValueChange = { viewModel.onEvent(HelpFormEvent.OnNameChange(it)) },
+                required = true
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -177,7 +184,8 @@ fun HelpFormScreen(
                 label = "전화번호",
                 value = uiState.phone,
                 onValueChange = { viewModel.onEvent(HelpFormEvent.OnPhoneChange(it)) },
-                keyboardType = KeyboardType.Phone
+                keyboardType = KeyboardType.Phone,
+                required = true
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -189,6 +197,7 @@ fun HelpFormScreen(
                 onValueChange = { viewModel.onEvent(HelpFormEvent.OnAddressChange(it)) },
                 placeholder = "주소 입력",
                 readOnly = true,
+                required = true,
                 onClick = {
                     addressSearchLauncher.launch(
                         Intent(context, AddressSearchActivity::class.java)
@@ -218,7 +227,8 @@ fun HelpFormScreen(
                 label = "도움 요청 내용",
                 value = uiState.helpContent,
                 onValueChange = { viewModel.onEvent(HelpFormEvent.OnHelpContentChange(it)) },
-                placeholder = "저희 어머니 병원 동행 해주세요."
+                placeholder = "저희 어머니 병원 동행 해주세요.",
+                required = true
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -313,10 +323,9 @@ private fun CalendarSection(
 
     Column {
 
-        Text(
-            text = "날짜 및 시간",
-            style = MaterialTheme.typography.labelMedium
-        )
+        FieldLabel(required = true) {
+            Text(text = "날짜 및 시간", style = MaterialTheme.typography.labelMedium)
+        }
         Spacer(modifier = Modifier.height(8.dp))
         // 월 헤더
         Row(
@@ -540,6 +549,21 @@ private fun TimeSelector(
     }
 }
 
+@Composable
+private fun FieldLabel(required: Boolean = false, content: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.Top) {
+        content()
+        if (required) {
+            Box(
+                modifier = Modifier
+                    .padding(start = 3.dp, top = 3.dp)
+                    .size(5.dp)
+                    .background(Color.Red, CircleShape)
+            )
+        }
+    }
+}
+
 // 텍스트 필드
 @Composable
 private fun HelpFormTextField(
@@ -549,14 +573,14 @@ private fun HelpFormTextField(
     placeholder: String = "",
     keyboardType: KeyboardType = KeyboardType.Text,
     readOnly: Boolean = false,
+    required: Boolean = false,
     onClick: (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null
 ) {
     Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium
-        )
+        FieldLabel(required = required) {
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
+        }
         Spacer(modifier = Modifier.height(8.dp))
         Box {
             OutlinedTextField(
@@ -608,12 +632,12 @@ private fun HelpCountSelector(
     onDecrease: () -> Unit
 ) {
     Column {
-        Text(
-            text = "도움 받는 사람 수",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.SemiBold
+        FieldLabel(required = true) {
+            Text(
+                text = "도움 받는 사람 수",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
             )
-        )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -669,12 +693,12 @@ private fun GenderSelector(
     )
 
     Column {
-        Text(
-            text = "도움 받는 사람 성별",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.SemiBold
+        FieldLabel(required = true) {
+            Text(
+                text = "도움 받는 사람 성별",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
             )
-        )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 

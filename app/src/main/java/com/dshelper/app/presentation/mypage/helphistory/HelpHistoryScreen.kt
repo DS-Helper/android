@@ -22,12 +22,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -71,6 +73,8 @@ fun HelpHistoryScreen(
 
         HelpHistoryList(
             items = uiState.filteredItems,
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = { viewModel.onEvent(HelpHistoryEvent.OnRefresh) },
             onDetailClick = { viewModel.onEvent(HelpHistoryEvent.OnDetailClick(it)) },
             onCancelClick = { viewModel.onEvent(HelpHistoryEvent.OnCancelReservation(it)) }
         )
@@ -126,23 +130,32 @@ private fun HelpHistoryTabRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HelpHistoryList(
     items: List<HelpHistoryItem>,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     onDetailClick: (HelpHistoryItem) -> Unit,
     onCancelClick: (String) -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize()
     ) {
-        items(items, key = { it.id }) { item ->
-            HelpHistoryItemCard(
-                item = item,
-                onDetailClick = { onDetailClick(item) },
-                onCancelClick = { onCancelClick(item.id) }
-            )
-            HorizontalDivider(color = Color(0xFFEEEEEE))
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)
+        ) {
+            items(items, key = { it.id }) { item ->
+                HelpHistoryItemCard(
+                    item = item,
+                    onDetailClick = { onDetailClick(item) },
+                    onCancelClick = { onCancelClick(item.id) }
+                )
+                HorizontalDivider(color = Color(0xFFEEEEEE))
+            }
         }
     }
 }

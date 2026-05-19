@@ -44,9 +44,10 @@ class HelpHistoryViewModel @Inject constructor(
         }
     }
 
-    private fun loadReservations() {
+    private fun loadReservations(isRefresh: Boolean = false) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            if (isRefresh) _uiState.update { it.copy(isRefreshing = true) }
+            else _uiState.update { it.copy(isLoading = true) }
             getReservationsByStatusUseCase(reservationStatus = "all", page = 0, size = 100)
                 .onSuccess { response ->
                     val items = response.content.map { it.toHelpHistoryItem() }
@@ -55,7 +56,7 @@ class HelpHistoryViewModel @Inject constructor(
                 .onFailure {
                     _sideEffect.emit(HelpHistorySideEffect.ShowSnackbar("데이터를 불러오지 못했습니다."))
                 }
-            _uiState.update { it.copy(isLoading = false) }
+            _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
         }
     }
 
@@ -71,6 +72,7 @@ class HelpHistoryViewModel @Inject constructor(
                 _uiState.update { it.copy(selectedItem = null) }
 
             is HelpHistoryEvent.OnCancelReservation -> cancelReservation(event.id)
+            is HelpHistoryEvent.OnRefresh -> loadReservations(isRefresh = true)
         }
     }
 }

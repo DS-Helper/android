@@ -95,7 +95,13 @@ class HelpFormViewModel @Inject constructor(
                 _uiState.update { it.copy(name = event.name) }
             }
             is HelpFormEvent.OnPhoneChange -> {
-                _uiState.update { it.copy(phone = event.phone) }
+                val digits = event.phone.filter { it.isDigit() }.take(11)
+                val formatted = when {
+                    digits.length > 7 -> "${digits.substring(0, 3)}-${digits.substring(3, 7)}-${digits.substring(7)}"
+                    digits.length > 3 -> "${digits.substring(0, 3)}-${digits.substring(3)}"
+                    else -> digits
+                }
+                _uiState.update { it.copy(phone = formatted) }
             }
             is HelpFormEvent.OnAddressChange -> {
                 _uiState.update { it.copy(address = event.address) }

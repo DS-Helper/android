@@ -13,7 +13,7 @@ data class PostUiState(
 
 enum class PostSort(val label: String, val sort: String, val sortBy: String) {
     LATEST("최신순", "desc", "createdAt"),
-    POPULAR("인기순", "desc", "view")
+    POPULAR("인기순", "desc", "viewCount")
 }
 
 sealed interface PostEvent {

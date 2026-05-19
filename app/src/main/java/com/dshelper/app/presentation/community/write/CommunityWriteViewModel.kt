@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dshelper.app.domain.usecase.community.GetBoardDetailUseCase
+import com.dshelper.app.presentation.community.CommunityCategory
 import com.dshelper.app.domain.usecase.community.UpdateBoardUseCase
 import com.dshelper.app.domain.usecase.community.WriteBoardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -53,11 +54,14 @@ class CommunityWriteViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             getBoardDetailUseCase(id)
                 .onSuccess { post ->
+                    val categoryLabel = CommunityCategory.entries
+                        .find { it.name == post.category || it.label == post.category }
+                        ?.label ?: ""
                     _uiState.update {
                         it.copy(
                             boardId = id,
                             isEditMode = true,
-                            selectedCategory = post.category,
+                            selectedCategory = categoryLabel,
                             title = post.title,
                             content = post.content,
                             keepImageUrls = post.imageUrls,

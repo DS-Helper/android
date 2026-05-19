@@ -24,7 +24,7 @@ android {
         applicationId = "com.dshelper.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 10019
+        versionCode = 10021
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

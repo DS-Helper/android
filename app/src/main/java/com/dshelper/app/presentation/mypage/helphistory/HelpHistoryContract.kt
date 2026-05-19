@@ -4,7 +4,8 @@ data class HelpHistoryUiState(
     val allItems: List<HelpHistoryItem> = emptyList(),
     val selectedTab: HelpHistoryTab = HelpHistoryTab.ALL,
     val selectedItem: HelpHistoryItem? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false
 ) {
     val filteredItems: List<HelpHistoryItem> get() = when (selectedTab) {
         HelpHistoryTab.ALL -> allItems
@@ -19,6 +20,7 @@ sealed interface HelpHistoryEvent {
     data class OnDetailClick(val item: HelpHistoryItem) : HelpHistoryEvent
     data object OnDetailDismiss : HelpHistoryEvent
     data class OnCancelReservation(val id: String) : HelpHistoryEvent
+    data object OnRefresh : HelpHistoryEvent
 }
 
 sealed interface HelpHistorySideEffect {

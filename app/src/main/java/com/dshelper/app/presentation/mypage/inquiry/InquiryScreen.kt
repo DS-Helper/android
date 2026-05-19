@@ -55,7 +55,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -404,8 +407,13 @@ private fun InquiryRegisterTab(
 
     val borderColor = Color(0xFFDDDDDD)
     val borderShape = RoundedCornerShape(10.dp)
+    val focusManager = LocalFocusManager.current
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -561,7 +569,7 @@ private fun InquiryRegisterTab(
                     )
                 } else {
                     Text(
-                        text = "예약하기",
+                        text = "등록하기",
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = if (uiState.isSubmittable) Color.White else Color(0xFFAAAAAA)

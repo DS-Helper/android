@@ -84,6 +84,7 @@ suspend fun handleGoogleLogin(
     context: Context,
     webClientId: String,
     onSuccess: (String) -> Unit,
+    onNeedsResolution: (android.content.IntentSender) -> Unit,
     onFailure: (Throwable) -> Unit
 ) {
     val credentialManager = CredentialManager.create(context)
@@ -112,11 +113,12 @@ suspend fun handleGoogleLogin(
             .authorize(authRequest)
             .await()
 
-        val accessToken = authResult.accessToken
-        if (accessToken != null) {
-            onSuccess(accessToken)
+        if (authResult.hasResolution()) {
+            onNeedsResolution(authResult.pendingIntent!!.intentSender)
         } else {
-            onFailure(Exception("구글 액세스 토큰을 가져올 수 없습니다"))
+            val accessToken = authResult.accessToken
+            if (accessToken != null) onSuccess(accessToken)
+            else onFailure(Exception("구글 액세스 토큰을 가져올 수 없습니다"))
         }
     } catch (e: GetCredentialException) {
         onFailure(e)

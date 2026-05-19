@@ -46,7 +46,6 @@ data class HelpFormUiState(
                     name.isNotBlank() &&
                     phone.isNotBlank() &&
                     address.isNotBlank() &&
-                    detailAddress.isNotBlank() &&
                     gender.isNotBlank() &&
                     helpContent.isNotBlank()
 }

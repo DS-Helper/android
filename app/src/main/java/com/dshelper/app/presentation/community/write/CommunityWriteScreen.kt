@@ -360,7 +360,7 @@ private fun CategoryDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier
-                .fillMaxWidth()
+                .exposedDropdownSize()
                 .background(Color.White)
         ) {
             categories.forEach { category ->
