@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dshelper.app.presentation.common.DsButton
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.common.DsTopBar
 
 @Composable
@@ -54,7 +55,7 @@ fun EditNameScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 EditNameContract.UiEffect.NavigateBack -> onNavigateBack()
-                is EditNameContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is EditNameContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

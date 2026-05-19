@@ -24,6 +24,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dshelper.app.presentation.common.DsCommunityItem
 import com.dshelper.app.presentation.common.DsTopBar
+import com.dshelper.app.presentation.common.showSnackbarNow
 
 @Composable
 fun LikeScreen(
@@ -38,7 +39,7 @@ fun LikeScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is LikeContract.UiEffect.NavigateToDetail -> onNavigateToDetail(effect.id)
-                is LikeContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is LikeContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

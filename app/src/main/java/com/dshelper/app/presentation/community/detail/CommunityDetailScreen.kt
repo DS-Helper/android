@@ -65,6 +65,7 @@ import coil.compose.AsyncImage
 import com.dshelper.app.R
 import com.dshelper.app.domain.model.Comment
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.community.detail.CommunityDetailViewModel
 import com.dshelper.app.presentation.theme.Gray40
@@ -88,7 +89,7 @@ fun CommunityDetailScreen(
             when (effect) {
                 is CommunityDetailSideEffect.NavigateBack -> onNavigateBack()
                 is CommunityDetailSideEffect.NavigateToLogin -> onNavigateToLogin()
-                is CommunityDetailSideEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is CommunityDetailSideEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
                 is CommunityDetailSideEffect.CommentSubmitted -> commentText = ""
                 is CommunityDetailSideEffect.NavigateToEdit -> onNavigateToEdit(effect.boardId)
                 is CommunityDetailSideEffect.SharePost -> {

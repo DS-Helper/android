@@ -60,6 +60,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.theme.Gray60
 
 private val borderColor = Color(0xFFDDDDDD)
@@ -86,7 +87,7 @@ fun CommunityWriteScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is CommunityWriteSideEffect.NavigateBack -> onNavigateBack()
-                is CommunityWriteSideEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is CommunityWriteSideEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }
@@ -247,7 +248,7 @@ fun CommunityWriteScreen(
                                 .clickable {
                                     if (uiState.selectedImages.size >= 2) {
                                         scope.launch {
-                                            snackbarHostState.showSnackbar("이미지는 최대 2개까지 첨부할 수 있습니다")
+                                            snackbarHostState.showSnackbarNow("이미지는 최대 2개까지 첨부할 수 있습니다")
                                         }
                                     } else {
                                         imagePicker.launch("image/*")

@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.dshelper.app.domain.model.Post
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.theme.BgEnabled
 import com.dshelper.app.presentation.theme.BorderDefault
@@ -90,7 +91,7 @@ fun PostScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is PostSideEffect.NavigateToDetail -> onPostClick(effect.id)
-                is PostSideEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is PostSideEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

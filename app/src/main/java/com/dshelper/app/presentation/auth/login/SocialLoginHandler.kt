@@ -2,9 +2,13 @@ package com.dshelper.app.presentation.auth.login
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.kakao.sdk.auth.model.OAuthToken
@@ -13,6 +17,7 @@ import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.user.UserApiClient
 import com.navercorp.nid.NaverIdLoginSDK
 import com.navercorp.nid.oauth.OAuthLoginCallback
+import kotlinx.coroutines.tasks.await
 
 fun handleKakaoLogin(
     context: Context,
@@ -56,16 +61,19 @@ fun handleNaverLogin(
         context,
         object : OAuthLoginCallback {
             override fun onSuccess() {
+                Log.d("NAVER", "success")
                 val token = NaverIdLoginSDK.getAccessToken()
                 if (token != null) onSuccess(token)
                 else onFailure(Exception("네이버 토큰을 가져올 수 없습니다."))
             }
 
             override fun onFailure(httpStatus: Int, message: String) {
+                Log.d("NAVER", "fail ${message}")
                 onFailure(Exception(message))
             }
 
             override fun onError(errorCode: Int, message: String) {
+                Log.d("NAVER", "error ${message}")
                 onFailure(Exception(message))
             }
         }
@@ -86,22 +94,33 @@ suspend fun handleGoogleLogin(
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(googleIdOption)
         .build()
-
     try {
         val result = credentialManager.getCredential(
             context = context as Activity,
             request = request
         )
         val credential = result.credential
-        when (credential.type) {
+        if (credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+            onFailure(Exception("구글 로그인 실패"))
+            return
+        }
 
-            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL -> {
-                val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
-                onSuccess(googleCredential.idToken)
-            }
-            else -> onFailure(Exception("구글 로그인 실패"))
+        val authRequest = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope("email"), Scope("profile")))
+            .build()
+        val authResult = Identity.getAuthorizationClient(context)
+            .authorize(authRequest)
+            .await()
+
+        val accessToken = authResult.accessToken
+        if (accessToken != null) {
+            onSuccess(accessToken)
+        } else {
+            onFailure(Exception("구글 액세스 토큰을 가져올 수 없습니다"))
         }
     } catch (e: GetCredentialException) {
+        onFailure(e)
+    } catch (e: Exception) {
         onFailure(e)
     }
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.theme.Gray20
 
 @Composable
@@ -68,7 +69,7 @@ fun MyPageScreen(
                 MyPageContract.UiEffect.Logout -> onLogoutClick()
                 MyPageContract.UiEffect.NavigateToScrap -> onNavigateToScrap()
                 MyPageContract.UiEffect.NavigateToDeleteAccount -> onNavigateToDeleteAccount()
-                is MyPageContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is MyPageContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
                 else -> {}
             }
         }

@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dshelper.app.R
 import com.dshelper.app.presentation.common.DsCommunityItem
 import com.dshelper.app.presentation.common.DsTopBar
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.theme.Gray20
 import kotlinx.coroutines.launch
 
@@ -91,7 +92,7 @@ fun CommunityScreen(
                 is CommunityEffect.NavigateToDetail -> {
                     onNavigateToDetail(effect.id)
                 }
-                is CommunityEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is CommunityEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

@@ -73,6 +73,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.dshelper.app.presentation.common.DsTopBar
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.theme.BgNeutralStrong
 
 private val inquiryTypes = listOf("도움 요청", "서비스 이용 불편", "서비스 개선 제안", "기타")
@@ -392,7 +393,7 @@ private fun InquiryRegisterTab(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is InquiryEffect.SubmitSuccess -> onSubmitSuccess()
-                is InquiryEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)
+                is InquiryEffect.ShowError -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

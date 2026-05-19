@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -65,7 +66,7 @@ fun HomeScreen(
                 HomeContract.UiEffect.NavigateToHelpNotice -> onRequestHelpClick()
                 HomeContract.UiEffect.NavigateToLogin -> onLoginClick()
                 HomeContract.UiEffect.ShowNotificationSheet -> showNotificationSheet = true
-                is HomeContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is HomeContract.UiEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

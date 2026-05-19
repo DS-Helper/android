@@ -1,6 +1,5 @@
 package com.dshelper.app.di
 
-import android.util.Log
 import com.dshelper.app.BuildConfig
 import com.dshelper.app.data.api.AuthApi
 import com.dshelper.app.data.api.AuthCommunityApi

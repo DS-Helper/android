@@ -51,6 +51,7 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.dshelper.app.R
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.theme.BgBrand
 import com.dshelper.app.presentation.theme.BgBrandSoft
@@ -77,7 +78,7 @@ fun PostDetailScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is PostDetailSideEffect.NavigateBack -> onNavigateBack()
-                is PostDetailSideEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is PostDetailSideEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }

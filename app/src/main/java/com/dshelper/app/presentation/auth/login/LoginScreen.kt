@@ -1,5 +1,6 @@
 package com.dshelper.app.presentation.auth.login
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,6 +47,7 @@ import com.dshelper.app.domain.model.LoginType
 import com.dshelper.app.presentation.common.DsSnackbarHost
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.common.UserViewModel
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.theme.White
 import kotlinx.coroutines.launch
 
@@ -70,11 +72,13 @@ fun LoginScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is LoginContract.UiEffect.ShowSnackbar ->
-                    snackbarHostState.showSnackbar(effect.message)
+                    snackbarHostState.showSnackbarNow(effect.message)
 
                 is LoginContract.UiEffect.RequestSocialLogin -> {
+                    Log.d("NAVER", "${effect.type}")
                     when (effect.type) {
-                        LoginType.KAKAO -> handleKakaoLogin(
+
+                                LoginType . KAKAO -> handleKakaoLogin(
                             context = context,
                             onSuccess = { token ->
                                 viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.KAKAO, token))
@@ -84,15 +88,18 @@ fun LoginScreen(
                             },
                             onCancel = {}
                         )
-                        LoginType.NAVER -> handleNaverLogin(
-                            context = context,
-                            onSuccess = { token ->
-                                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.NAVER, token))
-                            },
-                            onFailure = { error ->
-                                viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.NAVER, error))
-                            }
-                        )
+                        LoginType.NAVER -> {
+                            Log.d("NAVER", "start")
+                            handleNaverLogin(
+                                context = context,
+                                onSuccess = { token ->
+                                    viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginSuccess(LoginType.NAVER, token))
+                                },
+                                onFailure = { error ->
+                                    viewModel.onEvent(LoginContract.UiEvent.OnSocialLoginFailure(LoginType.NAVER, error))
+                                }
+                            )
+                        }
                         LoginType.GOOGLE -> scope.launch {
                             handleGoogleLogin(
                                 context = context,

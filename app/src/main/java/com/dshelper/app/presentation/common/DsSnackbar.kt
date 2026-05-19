@@ -18,6 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+suspend fun SnackbarHostState.showSnackbarNow(message: String) {
+    currentSnackbarData?.dismiss()
+    showSnackbar(message)
+}
+
 @Composable
 fun DsSnackbarHost(
     hostState: SnackbarHostState

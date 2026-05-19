@@ -62,6 +62,7 @@ import com.dshelper.app.R
 import com.dshelper.app.presentation.address.AddressSearchActivity
 import com.dshelper.app.presentation.common.DsButton
 import com.dshelper.app.presentation.common.DsSnackbarHost
+import com.dshelper.app.presentation.common.showSnackbarNow
 import com.dshelper.app.presentation.common.DsTopBar
 import com.dshelper.app.presentation.theme.BgBrand
 import com.dshelper.app.presentation.theme.BgNeutralSoft
@@ -100,7 +101,7 @@ fun HelpFormScreen(
             when (effect) {
                 is HelpFormSideEffect.NavigateToComplete -> onNavigateToComplete()
                 is HelpFormSideEffect.NavigateBack -> onNavigateBack()
-                is HelpFormSideEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is HelpFormSideEffect.ShowSnackbar -> snackbarHostState.showSnackbarNow(effect.message)
             }
         }
     }
