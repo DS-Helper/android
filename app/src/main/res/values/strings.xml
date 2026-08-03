@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">DsHelper</string>
+    <string name="request_help">도움 요청하기</string>
+    <string name="find_trashcan">쓰레기통 찾기</string>
+    <string name="benefits">복지 혜택</string>
+
+    <string name="login">로그인</string>
+    <string name="confirm">확인</string>
+
+    <string name="help_notice_title">예약 전 꼭 읽어주세요!</string>
+    <string name="help_notice_content_1">방문시간은 주말 오전 10시 ~ 오후 5시 사이만 가능해요.</string>
+    <string name="help_notice_content_2">최소 30분, 최대 3시간까지 예약 할 수 있어요.</string>
+    <string name="help_notice_content_3">예약 완료 전에는 추가 예약이 불가해요.</string>
+    <string name="help_notice_content_4">도움 활동 중 촬영된 사진은 SNS의 \'활동\'페이지에 공유될 수 있습니다.</string>
+
+    <string name="help_form_top_bar">정보 입력</string>
+
+    <string name="content_description_logo">로고</string>
+    <string name="content_description_notification">알림</string>
+    <string name="content_description_back">뒤로가기</string>
 </resources>

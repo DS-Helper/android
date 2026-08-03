@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :app:compileDebugKotlin)",
+      "Bash(./gradlew :app:compileDebugKotlin --stacktrace)",
+      "Bash(del *)",
+      "PowerShell(Remove-Item *)",
+      "mcp__ide__getDiagnostics",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\seong\\\\Desktop\\\\DsHelper\\\\app\\\\src\\\\main\\\\java\\\\com\\\\dshelper\\\\app\" -Recurse -Filter \"*.kt\")",
+      "Bash(Select-Object -First 5)"
+    ]
+  }
+}
